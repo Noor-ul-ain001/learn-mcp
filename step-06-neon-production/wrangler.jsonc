@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker ka naam: har step apna alag Worker deploy karta hai.
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
+  // is liye nodejs_compat flag ki zaroorat nahi.
+  "compatibility_date": "2026-11-27",
+  // Server ka public URL: OAuth issuer aur MCP resource isi se bante hain.
+  // Local dev mein .dev.vars ise http://localhost:8787 se badal deta hai.
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-06.awaismudasir10.workers.dev"
+  },
+  // Business data: Neon Postgres, Hyperdrive ke zariye (connection pooling, Worker ke qareeb).
+  // Hyperdrive config role stockroom_app (least privilege, no BYPASSRLS) se Neon branch step-06 tak jata hai,
+  // aur query caching OFF hai: cache company ki setting (app.tenant_id) nahi dekhta, to ek company ka
+  // jawab doosri ko de sakta tha (book lesson 19.9). Local dev aur tests .env ki
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (step-06-dev branch) use karte hain.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "4f08542c414d4a30b3d728c3f5dae3aa"
+    }
+  ],
+  // D1 sirf auth data ke liye: users, sessions, companies (organizations), roles, OAuth clients.
+  // Step 4 wala D1 shared hai (same BETTER_AUTH_SECRET zaroori): npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "03902fd3-05e4-4de6-afba-1a11b2a26bcc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
