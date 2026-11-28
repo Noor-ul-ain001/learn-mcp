@@ -62,6 +62,15 @@ Both baselines are in `evals/baseline.json`. CI (`.github/workflows/step-08-retr
 
 **Tenant isolation:** passages and embeddings are in the same databases under forced RLS (shared tables for NOOR, sara's own enterprise database), every query also has `WHERE org_id = $1`, and `test/search.test.ts` proves one company's search never returns another company's passage.
 
+## Screenshots (live, NOOR's company, shared tier)
+
+- `claude.jpg`: "How much discount can I give without approval?" answered as up to 10%, citing (discounts, 1), (discounts, 2) and (discounts, 3).
+- `claude-abstain.jpg`: "the office wifi password" gets "The policies don't cover this."
+- `claude-find-products.jpg`: "Which products for frying?" finds Cooking Oil 1L and Ghee 1kg by meaning.
+- `chatgpt.jpg` and `chatgpt-abstain.jpg`: the same cited answer and abstention in ChatGPT.
+
+sara's company (enterprise) asks the same discount question and gets 5% (tested in `test/search.test.ts`; live screenshot not taken).
+
 ## Progress
 
 - [x] 1. Copied step 7, new Neon branches, Hyperdrive, KV
