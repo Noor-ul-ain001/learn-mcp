@@ -1,0 +1,50 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker ka naam: har step apna alag Worker deploy karta hai.
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
+  // is liye nodejs_compat flag ki zaroorat nahi.
+  "compatibility_date": "2026-11-27",
+  // Server ka public URL: OAuth issuer aur MCP resource isi se bante hain.
+  // Local dev mein .dev.vars ise http://localhost:8787 se badal deta hai.
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-07.awaismudasir10.workers.dev"
+  },
+  // Business data: Neon Postgres, Hyperdrive ke zariye (connection pooling, Worker ke qareeb).
+  // Hyperdrive config role stockroom_app (least privilege, no BYPASSRLS) se Neon branch step-07 tak jata hai,
+  // aur query caching OFF hai: cache company ki setting (app.tenant_id) nahi dekhta, to ek company ka
+  // jawab doosri ko de sakta tha (book lesson 19.9). Local dev aur tests .env ki
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE (step-07-dev branch) use karte hain.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "add356edb4d94e6ea1f9cc04b7dc8d04"
+    },
+    // Enterprise tier (TENANCY.md): ek company ka apna Neon database (stockroom_enterprise, branch step-07),
+    // wahi role stockroom_app, wahi migrations aur RLS, caching off. D1 ki tenant table is binding ka naam rakhti hai.
+    // Local dev aur tests: .env ki CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_TENANT_DB_ENTERPRISE.
+    {
+      "binding": "TENANT_DB_ENTERPRISE",
+      "id": "98c95530a24f49bcabeadb46330589a9"
+    }
+  ],
+  // Workers KV: chhota, zyada-tar parha jane wala data jo thori der purana ho sakta hai (company settings ka cache).
+  // Har key company se shuru hoti hai: tenantKey(ctx, "settings") = "org:<orgId>:settings".
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "6db85b0f1ead42aa8d5f5f986cefb7dd"
+    }
+  ],
+  // D1 sirf auth data ke liye: users, sessions, companies (organizations), roles, OAuth clients.
+  // Step 4 wala D1 shared hai (same BETTER_AUTH_SECRET zaroori): npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "03902fd3-05e4-4de6-afba-1a11b2a26bcc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
