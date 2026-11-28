@@ -1,0 +1,18 @@
+{
+  "description": "Retrieval question set (step 8). Six questions per company: five the policies answer (expected document and line) and one they don't (abstain). Run with npm run eval:retrieval.",
+  "questions": [
+    { "company": "north", "question": "How much discount can a sales rep give without asking anyone?", "expect": { "document": "discounts", "line": 1 } },
+    { "company": "north", "question": "Can I give a discount on saffron?", "expect": { "document": "discounts", "line": 4 } },
+    { "company": "north", "question": "How many days does a customer have to return unopened goods?", "expect": { "document": "returns", "line": 1 } },
+    { "company": "north", "question": "A customer received broken goods. How soon must they report it?", "expect": { "document": "returns", "line": 2 } },
+    { "company": "north", "question": "How many days of credit do approved customers get?", "expect": { "document": "credit-terms", "line": 2 } },
+    { "company": "north", "question": "What is the office wifi password?", "expect": "abstain" },
+
+    { "company": "south", "question": "What discount can reps give without approval?", "expect": { "document": "discounts", "line": 1 } },
+    { "company": "south", "question": "Is there an extra discount during Eid or Ramadan?", "expect": { "document": "discounts", "line": 3 } },
+    { "company": "south", "question": "Is there a fee when a customer returns goods that are not damaged?", "expect": { "document": "returns", "line": 3 } },
+    { "company": "south", "question": "How are refunds paid to the customer?", "expect": { "document": "returns", "line": 4 } },
+    { "company": "south", "question": "What is the credit limit for a customer?", "expect": { "document": "credit-terms", "line": 2 } },
+    { "company": "south", "question": "Who won the cricket match yesterday?", "expect": "abstain" }
+  ]
+}
