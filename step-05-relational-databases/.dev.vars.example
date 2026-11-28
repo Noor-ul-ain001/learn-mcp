@@ -1,0 +1,4 @@
+BASE_URL=http://localhost:8787
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Neon dev branch (pooled) connection string. Never commit the real one.
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=verify-full
