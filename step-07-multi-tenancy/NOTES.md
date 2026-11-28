@@ -18,7 +18,7 @@
 | NOOR UL AIN | NOOR UL AIN's company | shared | `neondb` on branch `step-07` |
 | sara | sara's company | enterprise (`TENANT_DB_ENTERPRISE`) | `stockroom_enterprise` on branch `step-07`, seeded with 305 demo orders. 0 rows in the shared database |
 
-Screenshots so far: **sara (enterprise)**, all `claude-sara-*`: companies and settings, orders and revenue (280 orders, PKR 1,802,580 = sara's enterprise data), creating an order, and a request for NOOR's company refused. **Pending:** NOOR (shared) screenshots (reconnect step-07 as NOOR; NOOR's 2026 total is 280 orders, PKR 1,800,240), and ChatGPT. Note: the name at the bottom left of Claude is the Claude account, not who is signed in to the connector.
+Screenshots so far: **sara (enterprise)**, all `claude-sara-*`: companies and settings, orders and revenue (280 orders, PKR 1,802,580 = sara's enterprise data), creating an order, and a request for NOOR's company refused. **Pending:** NOOR (shared) screenshots (reconnect step-07 as NOOR; NOOR's 2026 total is 280 orders, PKR 1,800,240). ChatGPT (sara): `chatgpt-sara-*` (companies and settings, 280 orders and PKR 1,802,580, NOOR's company refused). Note: the name at the bottom left of Claude is the Claude account, not who is signed in to the connector.
 
 Note: the `step-07` branch now has two databases, so `neonctl connection-string` needs `--database-name neondb` or `--database-name stockroom_enterprise`.
 
