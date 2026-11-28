@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker ka naam: har step apna alag Worker deploy karta hai.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
+  // is liye nodejs_compat flag ki zaroorat nahi.
+  "compatibility_date": "2026-11-27",
+  // Server ka public URL: OAuth issuer aur MCP resource isi se bante hain.
+  // Local dev mein .dev.vars ise http://localhost:8787 se badal deta hai.
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-04.awaismudasir10.workers.dev"
+  },
+  // Notes Workers KV mein save hote hain, Worker ki memory mein nahi.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "ef2fd09ba5b24a00a59c62c211b3464f"
+    }
+  ],
+  // D1 sirf auth data ke liye: users, sessions, companies (organizations), roles, OAuth clients.
+  // Banaya gaya: npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "03902fd3-05e4-4de6-afba-1a11b2a26bcc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
