@@ -1,0 +1,58 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker ka naam: har step apna alag Worker deploy karta hai.
+  "name": "learn-mcp-step-10",
+  "main": "src/index.ts",
+  // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
+  // is liye nodejs_compat flag ki zaroorat nahi.
+  "compatibility_date": "2026-11-29",
+  // Step 9: bundled widgets (dist/widgets/*/index.html, npm run build:widgets) text ki tarah import hote hain.
+  // Step 10: shared skill ki files (skills/**/*.md) bhi text ki tarah bundle hoti hain.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.md"], "fallthrough": true }],
+  // Server ka public URL: OAuth issuer aur MCP resource isi se bante hain.
+  // Local dev mein .dev.vars ise http://localhost:8787 se badal deta hai.
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-10.awaismudasir10.workers.dev"
+  },
+  // Business data: Neon Postgres, Hyperdrive ke zariye (connection pooling, Worker ke qareeb).
+  // Step 10 ki apni Neon branch (step-10, step-09 se bani) aur apne do Hyperdrive configs: is step ki migration
+  // (0011_company_playbook) pichhle steps ki branches ko nahi chhooti. Role stockroom_app (least privilege,
+  // no BYPASSRLS), aur query caching OFF: cache company ki setting (app.tenant_id) nahi dekhta, to ek company ka
+  // jawab doosri ko de sakta tha (book lesson 19.9). Local dev aur tests .env ki step-10-dev branch use karte hain.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "19e784a28f7249428f885e04e26fba4d"
+    },
+    // Enterprise tier (TENANCY.md): ek company ka apna Neon database (stockroom_enterprise, branch step-10),
+    // wahi role stockroom_app, wahi migrations aur RLS, caching off. D1 ki tenant table is binding ka naam rakhti hai.
+    // Local dev aur tests: .env ki CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_TENANT_DB_ENTERPRISE.
+    {
+      "binding": "TENANT_DB_ENTERPRISE",
+      "id": "9c4f156e48ed483fa9609ee041793b00"
+    }
+  ],
+  // Workers KV: chhota, zyada-tar parha jane wala data jo thori der purana ho sakta hai (company settings ka cache).
+  // Har key company se shuru hoti hai: tenantKey(ctx, "settings") = "org:<orgId>:settings".
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "f0e3158bf48a4d4bb895bc67c7c43e86"
+    }
+  ],
+  // Workers AI: bge-m3 embeddings (1,024 numbers) for search by meaning. Local dev bhi asli model use karta hai
+  // (AI binding hamesha remote hai); tests aur CI EMBEDDER=test se offline embedder chalate hain.
+  "ai": {
+    "binding": "AI"
+  },
+  // D1 sirf auth data ke liye: users, sessions, companies (organizations), roles, OAuth clients.
+  // Step 4 wala D1 shared hai (same BETTER_AUTH_SECRET zaroori): npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "03902fd3-05e4-4de6-afba-1a11b2a26bcc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
