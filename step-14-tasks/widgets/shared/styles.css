@@ -1,0 +1,66 @@
+/* Host ke CSS variables (useHostStyles lagata hai) pehle; host na de to light-dark() fallback,
+   jo color-scheme (host ka theme) ke mutabiq light ya dark rang chunta hai. */
+:root {
+  color-scheme: light dark;
+  --bg: var(--color-background-primary, light-dark(#ffffff, #1f1f1e));
+  --bg-2: var(--color-background-secondary, light-dark(#f6f6f4, #2a2a28));
+  --text: var(--color-text-primary, light-dark(#1d1d1b, #f2f1ec));
+  --muted: var(--color-text-secondary, light-dark(#5f5e5a, #b5b3ab));
+  --border: var(--color-border-primary, light-dark(#e2e0da, #3d3c38));
+  --accent: var(--color-text-info, light-dark(#2563eb, #7aa7ff));
+  --bar: light-dark(#3b82f6, #6f9dff);
+  --danger: var(--color-text-danger, light-dark(#b42318, #ff8a80));
+  --success: var(--color-text-success, light-dark(#13795b, #6ee7b7));
+  --radius: var(--border-radius-md, 8px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: var(--font-text-sm-size, 14px);
+  line-height: 1.45;
+}
+
+h1 { font-size: var(--font-heading-sm-size, 16px); font-weight: var(--font-weight-semibold, 600); margin: 0 0 2px; }
+.sub { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.success { color: var(--success); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+th { font-weight: var(--font-weight-semibold, 600); color: var(--muted); font-size: 12px; }
+tfoot td { font-weight: var(--font-weight-semibold, 600); border-bottom: none; }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.scroll th { position: sticky; top: 0; background: var(--bg-2); }
+
+button, select, input {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px 10px;
+}
+button { cursor: pointer; background: var(--bg-2); }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #10131a); font-weight: 600; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.mt { margin-top: 10px; }
+
+/* Step 14: TaskStatus. Chhota spinner jab report chal rahi ho; harkat kam karne ki setting par ruk jata hai. */
+.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--muted, #888); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -0.1em; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+h2 { font-size: 1em; margin: 12px 0 4px; }
