@@ -1,0 +1,10 @@
+{
+  "bge-m3": {
+    "foundInTop3": 1,
+    "abstainCorrect": 1
+  },
+  "test": {
+    "foundInTop3": 1,
+    "abstainCorrect": 1
+  }
+}
