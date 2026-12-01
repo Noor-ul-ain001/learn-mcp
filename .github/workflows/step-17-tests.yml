@@ -1,0 +1,57 @@
+# Step 17: the whole test suite (unit, integration over MCP, the cross-tenant suite and the app-layer data matrix)
+# runs in the Workers runtime on every push that touches step 17.
+#
+# Repository secrets it needs (Settings → Secrets and variables → Actions). Use the step-10-dev Neon branch, never
+# production:
+#   NEON_OWNER_DATABASE_URL, NEON_APP_DATABASE_URL                       (neondb: owner role and stockroom_app role)
+#   NEON_ENTERPRISE_OWNER_DATABASE_URL, NEON_ENTERPRISE_APP_DATABASE_URL (stockroom_enterprise: the same two roles)
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   (the Workers AI binding runs remotely, even in tests)
+name: step-17 tests
+
+on:
+  push:
+    paths:
+      - "step-17-testing-and-observability/**"
+      - ".github/workflows/step-17-tests.yml"
+  pull_request:
+    paths:
+      - "step-17-testing-and-observability/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: step-17-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - name: Write .env for the tests (git-ignored, only on the runner)
+        run: |
+          {
+            echo "OWNER_DATABASE_URL=${{ secrets.NEON_OWNER_DATABASE_URL }}"
+            echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=${{ secrets.NEON_APP_DATABASE_URL }}"
+            echo "ENTERPRISE_OWNER_DATABASE_URL=${{ secrets.NEON_ENTERPRISE_OWNER_DATABASE_URL }}"
+            echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_TENANT_DB_ENTERPRISE=${{ secrets.NEON_ENTERPRISE_APP_DATABASE_URL }}"
+          } > .env
+      - run: npm run typecheck
+      - name: Tests, including the cross-tenant suite (tests/tenancy) and the app-layer data matrix
+        run: npm test
+      - name: Retrieval question set (offline embedder)
+        run: npm run eval:retrieval -- --embedder=test
