@@ -1,0 +1,79 @@
+/* Step 19: dashboard ka apna roop: card grid, bare KPI numbers, SVG charts. Rang host ke theme se
+   (shared/styles.css ke variables), aur chart ke rang light/dark dono mein parhne layak. */
+:root {
+  --chart-1: light-dark(#4f46e5, #8b8cf8);
+  --chart-2: light-dark(#0d9488, #2dd4bf);
+  --chart-3: light-dark(#d97706, #fbbf24);
+  --chart-4: light-dark(#db2777, #f472b6);
+  --chart-5: light-dark(#2563eb, #60a5fa);
+  --chart-6: light-dark(#65a30d, #a3e635);
+  --chart-7: light-dark(#9333ea, #c084fc);
+  --chart-8: light-dark(#64748b, #94a3b8);
+  --good: var(--color-text-success, light-dark(#047857, #34d399));
+  --bad: var(--color-text-danger, light-dark(#b91c1c, #f87171));
+  --warn: var(--color-text-warning, light-dark(#b45309, #fbbf24));
+}
+
+.dash { display: grid; gap: 12px; }
+
+.dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.dash-head h1 { font-size: 18px; letter-spacing: -0.01em; }
+.chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--bg-2); color: var(--muted); border: 1px solid var(--border); }
+
+.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--border); }
+.tabs button { border: none; background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+.tabs button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5)); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.kpi { padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+.kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpi-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 2px; letter-spacing: -0.02em; }
+.delta { font-size: 12px; font-variant-numeric: tabular-nums; }
+.delta.up { color: var(--good); }
+.delta.down { color: var(--bad); }
+.delta.flat { color: var(--muted); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.card-head h2 { font-size: 13px; margin: 0; flex: 1; font-weight: 600; }
+
+.chart svg { width: 100%; height: auto; display: block; }
+.grid { stroke: var(--border); stroke-dasharray: 3 4; }
+.dot { fill: var(--bg); stroke: var(--chart-1); stroke-width: 2; cursor: pointer; outline: none; }
+.dot:focus-visible { stroke-width: 3; }
+.axis { font-size: 10px; fill: var(--muted); }
+.tip { font-size: 12px; min-height: 18px; margin-top: 4px; }
+
+.donut { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.donut svg { width: 130px; height: 130px; flex: none; }
+.donut-value { font-size: 15px; font-weight: 700; fill: var(--text); }
+.legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 140px; display: grid; gap: 4px; font-size: 12px; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+.rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rank-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 4px; border: none; border-radius: 8px; background: transparent; }
+button.rank-btn:hover { background: var(--bg-2); }
+.rank-n { width: 18px; height: 18px; border-radius: 6px; font-size: 11px; display: grid; place-items: center; background: var(--bg-2); color: var(--muted); flex: none; }
+.rank-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.rank-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-bar { height: 4px; border-radius: 4px; background: var(--bg-2); overflow: hidden; }
+.rank-bar span { display: block; height: 100%; border-radius: 4px; background: var(--chart-2); }
+.rank-sub { font-size: 11px; color: var(--muted); }
+.rank-value { font-size: 13px; }
+
+.risk { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.risk-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 4px; background: var(--bg); }
+.risk-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { justify-self: start; font-size: 11px; padding: 1px 8px; border-radius: 999px; font-weight: 600; }
+.badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.badge.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.risk-card button { justify-self: start; font-size: 12px; padding: 3px 10px; margin-top: 2px; }
+
+.ring { display: flex; align-items: center; gap: 14px; }
+.ring svg { width: 110px; height: 110px; flex: none; }
+.good { color: var(--good); }
+.loading { opacity: 0.55; transition: opacity 0.15s; }

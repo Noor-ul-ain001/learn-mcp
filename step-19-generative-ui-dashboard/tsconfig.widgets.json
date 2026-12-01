@@ -1,0 +1,16 @@
+{
+  // Widgets browser (iframe) mein chalte hain, Worker mein nahi: DOM types aur React JSX.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": ["widgets/**/*.ts", "widgets/**/*.tsx", "widgets/css.d.ts"]
+}

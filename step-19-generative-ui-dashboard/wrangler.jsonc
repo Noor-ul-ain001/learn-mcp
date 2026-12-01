@@ -1,0 +1,95 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker ka naam: har step apna alag Worker deploy karta hai.
+  "name": "learn-mcp-step-19",
+  "main": "src/index.ts",
+  // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
+  // is liye nodejs_compat flag ki zaroorat nahi.
+  "compatibility_date": "2026-12-01",
+  // Step 17: Workers Logs (har console.log JSON ki tarah, dhoondne ke qabil) aur automatic traces (fetch, D1, KV,
+  // Queues, Durable Objects, Workflows). head_sampling_rate 1 = har request; production mein traffic barhe to kam karein.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Step 9: bundled widgets (dist/widgets/*/index.html, npm run build:widgets) text ki tarah import hote hain.
+  // Step 10: shared skill ki files (skills/**/*.md) bhi text ki tarah bundle hoti hain.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.md"], "fallthrough": true }],
+  // Server ka public URL: OAuth issuer aur MCP resource isi se bante hain.
+  // Local dev mein .dev.vars ise http://localhost:8787 se badal deta hai.
+  "vars": {
+    "BASE_URL": "https://learn-mcp-step-19.awaismudasir10.workers.dev"
+  },
+  // Business data: Neon Postgres, Hyperdrive ke zariye (connection pooling, Worker ke qareeb).
+  // Steps 11-15: Neon branches aur Hyperdrive configs dono ki limit (10) poori hai, is liye live steps 11 se 15
+  // step 10 ki branch (step-10) aur us ke DONO Hyperdrive configs share karte hain. Steps 12-13 ki migrations (0012 imports,
+  // 0013 sales_reports, 0014 nullable columns, 0015 events) sirf nayi cheezein jodti hain, purane steps par asar nahi.
+  // Local dev aur tests step-10-dev par. Role stockroom_app (least privilege,
+  // no BYPASSRLS), aur query caching OFF: cache company ki setting (app.tenant_id) nahi dekhta, to ek company ka
+  // jawab doosri ko de sakta tha (book lesson 19.9). Local dev aur tests .env ki step-10-dev branch use karte hain.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "19e784a28f7249428f885e04e26fba4d"
+    },
+    // Enterprise tier (TENANCY.md): ek company ka apna Neon database (stockroom_enterprise, branch step-10),
+    // wahi role stockroom_app, wahi migrations aur RLS, caching off. D1 ki tenant table is binding ka naam rakhti hai.
+    // Local dev aur tests: .env ki CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_TENANT_DB_ENTERPRISE.
+    {
+      "binding": "TENANT_DB_ENTERPRISE",
+      "id": "9c4f156e48ed483fa9609ee041793b00"
+    }
+  ],
+  // Workers KV: chhota, zyada-tar parha jane wala data jo thori der purana ho sakta hai (company settings ka cache).
+  // Har key company se shuru hoti hai: tenantKey(ctx, "settings") = "org:<orgId>:settings".
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "f0e3158bf48a4d4bb895bc67c7c43e86"
+    }
+  ],
+  // Workers AI: bge-m3 embeddings (1,024 numbers) for search by meaning. Local dev bhi asli model use karta hai
+  // (AI binding hamesha remote hai); tests aur CI EMBEDDER=test se offline embedder chalate hain.
+  "ai": {
+    "binding": "AI"
+  },
+  // Step 11: har user ka UserState Durable Object (draft order, rate limit). Isi Worker mein define aur bound.
+  // SQLite-backed storage (naye Durable Objects ke liye Cloudflare ki sifarish).
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Step 13: har step ki apni queue (ek queue ka sirf ek consumer ho sakta hai; step 12 order-imports ka consumer hai).
+  // Step 12: bulk order import. Yahi Worker order-imports ka producer (bulk_import_orders) aur consumer (queue()) hai.
+  //   max_batch_size 5:     consumer ko ek dafa mein 5 messages (har message 50 rows), taake ek invocation chhoti rahe
+  //   max_batch_timeout 5:  5 messages na hon to bhi 5 second baad jo hain woh de do (import jaldi shuru ho)
+  //   max_retries 3:        database tak na pohanche to 3 dafa dobara; phir message dead-letter queue mein
+  //   retry_delay 30:       har retry se pehle 30 second ruko (database ko sambhalne ka waqt)
+  // order-imports-dlq ka consumer bachi hui rows ko "failed" likhta hai, taake import kabhi atka na rahe.
+  "queues": {
+    "producers": [{ "binding": "ORDER_IMPORTS", "queue": "order-imports-step-19" }, { "binding": "EVENTS", "queue": "events-step-19" }],
+    "consumers": [
+      { "queue": "order-imports-step-19", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 30, "dead_letter_queue": "order-imports-step-19-dlq" },
+      { "queue": "order-imports-step-19-dlq", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 5, "retry_delay": 60 },
+      // Step 15: events. Chhote batches aur jaldi (1 second): event der se pohanche to bekaar. Webhook fail ho to
+      // 5 dafa dobara (barhta waqfa), phir DLQ, jo event ko sirf store karti hai (poll aur list_recent_events mein mile).
+      { "queue": "events-step-19", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 5, "retry_delay": 30, "dead_letter_queue": "events-step-19-dlq" },
+      { "queue": "events-step-19-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 60 }
+    ]
+  },
+  // Step 13: saal ki sales report, ek Cloudflare Workflow (durable steps, retries, approval ka intezar).
+  // Isi Worker mein define (SalesReportWorkflow) aur bound (SALES_REPORT); tools ise start, check aur approve karte hain.
+  "workflows": [{ "name": "learn-mcp-step-19-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // D1 sirf auth data ke liye: users, sessions, companies (organizations), roles, OAuth clients.
+  // Step 4 wala D1 shared hai (same BETTER_AUTH_SECRET zaroori): npx wrangler d1 create learn-mcp-step-04-auth
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "03902fd3-05e4-4de6-afba-1a11b2a26bcc",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
