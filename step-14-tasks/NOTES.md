@@ -49,5 +49,6 @@ A `learn-mcp-step-14` Worker, its Workflow and the `order-imports-step-14` queue
 
 ## Screenshots
 
-- `claude.png`: not taken yet
-- ChatGPT test skipped for now
+- `claude.png`: claude.ai (2026-12-01), `generate_sales_report` for 2026-01-01 to 2026-11-30 run as a task. The TaskStatus widget shows the built report (PKR 1,870,840 across 283 orders, by month) waiting for admin approval
+- `claude-summary.png`: Claude's executive summary from the finished task (total, strongest and weakest month, top products)
+- ChatGPT: not tested (Claude only, by choice)
