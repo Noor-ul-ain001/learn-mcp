@@ -1,0 +1,34 @@
+/* Step 20: plan widget. Rang host ke theme se (shared/styles.css). */
+:root {
+  --ok: light-dark(#4f46e5, #8b8cf8);
+  --good: var(--color-text-success, light-dark(#047857, #34d399));
+  --bad: var(--color-text-danger, light-dark(#b91c1c, #f87171));
+  --warn: var(--color-text-warning, light-dark(#b45309, #fbbf24));
+}
+.plan { display: grid; gap: 14px; container-type: inline-size; }
+.eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.small { font-size: 12px; }
+.plan-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.plan-head h1 { font-size: 22px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.tag { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.tag.past_due { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.tag.canceled { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+
+.meter { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+.meter-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.meter-num { font-size: 30px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.track { height: 10px; border-radius: 6px; background: var(--bg-2); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 6px; }
+.fill.ok { background: var(--ok); }
+.fill.warn { background: var(--warn); }
+.fill.bad { background: var(--bad); }
+
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@container (max-width: 520px) { .tiers { grid-template-columns: 1fr; } }
+.tier { display: grid; gap: 6px; align-content: start; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+.tier.current { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; }
+.tier-name { font-weight: 600; }
+.tier-price { font-size: 20px; font-weight: 750; letter-spacing: -0.02em; }
+.tier ul { margin: 0; padding-left: 16px; font-size: 12px; display: grid; gap: 2px; }
+.tier button, .tier .chip { justify-self: start; font-size: 12px; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--bg-2); color: var(--muted); border: 1px solid var(--border); }
