@@ -2,6 +2,11 @@
 
 All notable changes to the Stockroom sales server. Versions follow semver. Tool name, description, argument and result changes are always listed, because the model reads them.
 
+## 1.1.0 (2026-12-02): intent-driven dashboard (step 19)
+
+- New tool `show_sales_dashboard` (views `overview`, `customers`, `products`, `month_close`) with the `ui://stockroom/sales-dashboard-v2.html` widget.
+- The widget is a "command deck": each view has its own layout (hero trend, KPI ticker, category treemap, podiums, at-risk timeline, target gauge).
+
 ## 1.0.0 (2026-12-01): first production release (step 18)
 
 - Separate staging (`learn-mcp-step-18-staging`) and production (`learn-mcp-step-18`) environments, each with its own auth D1, KV, queues, Workflow and Neon branch.

@@ -54,7 +54,7 @@ export function AreaChart({ points, format }: { points: { label: string; value: 
   if (points.length === 0) return <p className="muted">No data in this period.</p>;
   const W = 560;
   const H = 180;
-  const pad = { l: 8, r: 8, t: 14, b: 26 };
+  const pad = { l: 22, r: 22, t: 14, b: 26 }; // l/r: pehle aur aakhri mahine ka label na kate
   const max = Math.max(1, ...points.map((p) => p.value));
   const step = points.length > 1 ? (W - pad.l - pad.r) / (points.length - 1) : 0;
   const x = (i: number) => pad.l + (points.length > 1 ? i * step : (W - pad.l - pad.r) / 2);

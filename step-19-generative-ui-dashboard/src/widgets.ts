@@ -17,8 +17,8 @@ export const WIDGETS = {
   orderForm: { uri: "ui://stockroom/order-form-v1.html", name: "Order form", html: orderFormHtml },
   // Step 14: report task ki progress, phir report.
   taskStatus: { uri: "ui://stockroom/task-status-v1.html", name: "Task status", html: taskStatusHtml },
-  // Step 19: intent-driven dashboard (KPI tiles, trend, donut, rankings, at-risk list), built from the widget library.
-  salesDashboard: { uri: "ui://stockroom/sales-dashboard-v1.html", name: "Sales dashboard", html: salesDashboardHtml },
+  // Step 19: intent-driven "command deck" dashboard (hero trend, KPI ticker, treemap, podiums, risk lane, gauge).
+  salesDashboard: { uri: "ui://stockroom/sales-dashboard-v2.html", name: "Sales dashboard", html: salesDashboardHtml },
 } as const;
 
 export function registerWidgets(server: McpServer): void {

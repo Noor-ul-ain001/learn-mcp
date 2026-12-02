@@ -1,5 +1,6 @@
-/* Step 19: dashboard ka apna roop: card grid, bare KPI numbers, SVG charts. Rang host ke theme se
-   (shared/styles.css ke variables), aur chart ke rang light/dark dono mein parhne layak. */
+/* Step 19: "command deck". Ek bento grid jiska layout view ke saath badalta hai (data-view par grid areas),
+   aur chaurai ke hisaab se (container query) ek column ho jata hai. Rang host ke theme se (shared/styles.css),
+   chart ke rang light/dark dono mein parhne layak. */
 :root {
   --chart-1: light-dark(#4f46e5, #8b8cf8);
   --chart-2: light-dark(#0d9488, #2dd4bf);
@@ -14,31 +15,62 @@
   --warn: var(--color-text-warning, light-dark(#b45309, #fbbf24));
 }
 
-.dash { display: grid; gap: 12px; }
+.deck { display: grid; gap: 12px; container-type: inline-size; }
+.eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.chip { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg-2); color: var(--muted); border: 1px solid var(--border); }
 
-.dash-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
-.dash-head h1 { font-size: 18px; letter-spacing: -0.01em; }
-.chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--bg-2); color: var(--muted); border: 1px solid var(--border); }
+/* Header: title baen, view rail daen (tang ho to neeche). */
+.deck-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; justify-content: space-between; }
+.deck-title h1 { font-size: 20px; letter-spacing: -0.02em; margin: 2px 0 0; }
+.rail { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.rail button { border-radius: 10px; padding: 5px 10px; font-size: 12px; color: var(--muted); background: transparent; }
+.rail button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-.tabs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--border); }
-.tabs button { border: none; background: transparent; border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
-.tabs button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5)); }
+/* Bento: 3 columns, har view apni grid areas rakhta hai. */
+.bento { display: grid; gap: 10px; grid-template-columns: 1.3fr 1fr 0.9fr; }
+.deck[data-view="overview"] .bento { grid-template-areas: "hero hero ticker" "tree prod prod" "tree cust cust"; }
+.deck[data-view="customers"] .bento { grid-template-areas: "hero ticker ticker" "risk risk risk" "cust cust cust"; }
+.deck[data-view="products"] .bento { grid-template-areas: "hero tree tree" "ticker tree tree" "prod prod slow"; }
+.deck[data-view="month_close"] .bento { grid-template-areas: "gauge hero hero" "gauge ticker ticker" "prod prod cust"; }
+@container (max-width: 620px) {
+  .deck .bento,
+  .deck[data-view] .bento { grid-template-columns: 1fr; grid-template-areas: none; }
+  .bento > * { grid-area: auto !important; }
+}
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-.kpi { padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
-.kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.kpi-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 2px; letter-spacing: -0.02em; }
-.delta { font-size: 12px; font-variant-numeric: tabular-nums; }
-.delta.up { color: var(--good); }
-.delta.down { color: var(--bad); }
-.delta.flat { color: var(--muted); }
+.panel { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.panel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.panel-head h2 { font-size: 13px; margin: 0; flex: 1; font-weight: 600; }
 
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.card { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
-.card.wide { grid-column: 1 / -1; }
-.card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.card-head h2 { font-size: 13px; margin: 0; flex: 1; font-weight: 600; }
+/* Hero: bara number, trend neeche. */
+.hero { background: linear-gradient(160deg, color-mix(in srgb, var(--chart-1) 12%, var(--bg)), var(--bg) 60%); }
+.hero-top { display: flex; align-items: center; gap: 8px; }
+.hero-value { font-size: clamp(26px, 6cqi, 40px); font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; margin: 6px 0 2px; }
+.hero-sub { font-size: 12px; margin-bottom: 6px; }
 
+.pill { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.pill.up { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.pill.down { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.pill.flat { color: var(--muted); background: var(--bg-2); }
+
+/* Ticker: KPIs ek ke neeche ek, har ek ke saath ab/pehle bars. */
+.ticker { display: grid; gap: 12px; align-content: start; }
+.tick-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tick-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.twin { display: grid; gap: 3px; margin-top: 4px; }
+.bar { display: block; height: 5px; border-radius: 4px; min-width: 2px; }
+.bar.now, .key.now { background: var(--chart-1); }
+.bar.before, .key.before { background: color-mix(in srgb, var(--muted) 45%, transparent); }
+/* Ticker do columns par phaile (customers, month close) to KPIs ek line mein. */
+.deck[data-view="customers"] .ticker,
+.deck[data-view="month_close"] .ticker { grid-template-columns: repeat(3, 1fr); }
+.deck[data-view="customers"] .legend-mini,
+.deck[data-view="month_close"] .legend-mini { grid-column: 1 / -1; }
+@container (max-width: 620px) { .deck[data-view] .ticker { grid-template-columns: 1fr; } }
+.legend-mini { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.key { display: inline-block; width: 10px; height: 4px; border-radius: 2px; margin-left: 4px; }
+
+/* Area chart (shared AreaChart). */
 .chart svg { width: 100%; height: auto; display: block; }
 .grid { stroke: var(--border); stroke-dasharray: 3 4; }
 .dot { fill: var(--bg); stroke: var(--chart-1); stroke-width: 2; cursor: pointer; outline: none; }
@@ -46,34 +78,67 @@
 .axis { font-size: 10px; fill: var(--muted); }
 .tip { font-size: 12px; min-height: 18px; margin-top: 4px; }
 
-.donut { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.donut svg { width: 130px; height: 130px; flex: none; }
-.donut-value { font-size: 15px; font-weight: 700; fill: var(--text); }
-.legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 140px; display: grid; gap: 4px; font-size: 12px; }
-.legend li { display: flex; align-items: center; gap: 6px; }
-.legend-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+/* Treemap. */
+.treemap { position: relative; width: 100%; aspect-ratio: 100 / 60; min-height: 160px; max-height: 300px; border-radius: 10px; overflow: hidden; }
+.tile { position: absolute; box-sizing: border-box; border: 2px solid var(--bg); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; color: light-dark(#fff, #10131a); overflow: hidden; }
+.tile-name { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile-share { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
+/* Podium. */
+.podium { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-end; gap: 6px; }
+.step { flex: 1; min-width: 0; }
+.step-btn { width: 100%; border: none; background: transparent; padding: 0; display: grid; gap: 2px; text-align: center; }
+.step-name { font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.step-value { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.step-block { display: grid; place-items: center; border-radius: 8px 8px 2px 2px; font-weight: 750; font-size: 16px; margin-top: 4px; color: light-dark(#fff, #10131a); transition: filter 0.15s; }
+.s1 .step-block { background: var(--chart-1); }
+.s2 .step-block { background: var(--chart-2); }
+.s3 .step-block { background: var(--chart-3); }
+.step-btn:hover .step-block { filter: brightness(1.1); }
+.runners { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; border-top: 1px dashed var(--border); padding-top: 6px; }
+.runner { width: 100%; display: flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 4px; font-size: 12px; text-align: left; }
+.runner:hover { background: var(--bg-2); }
+.runner-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* RankList (slow sellers). */
 .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rank-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 6px 4px; border: none; border-radius: 8px; background: transparent; }
-button.rank-btn:hover { background: var(--bg-2); }
 .rank-n { width: 18px; height: 18px; border-radius: 6px; font-size: 11px; display: grid; place-items: center; background: var(--bg-2); color: var(--muted); flex: none; }
 .rank-main { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .rank-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-bar { height: 4px; border-radius: 4px; background: var(--bg-2); overflow: hidden; }
-.rank-bar span { display: block; height: 100%; border-radius: 4px; background: var(--chart-2); }
+.rank-bar span { display: block; height: 100%; border-radius: 4px; background: var(--chart-3); }
 .rank-sub { font-size: 11px; color: var(--muted); }
 .rank-value { font-size: 13px; }
 
-.risk { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-.risk-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: grid; gap: 4px; background: var(--bg); }
-.risk-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.badge { justify-self: start; font-size: 11px; padding: 1px 8px; border-radius: 999px; font-weight: 600; }
-.badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
-.badge.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
-.risk-card button { justify-self: start; font-size: 12px; padding: 3px 10px; margin-top: 2px; }
+/* Risk lane. */
+.lane { display: grid; gap: 10px; }
+.lane-axis { position: relative; height: 14px; margin-left: calc(34% + 8px); margin-right: 84px; font-size: 10px; color: var(--muted); }
+.lane-axis span { position: absolute; transform: translateX(-50%); }
+.lane-row { display: grid; grid-template-columns: 34% 1fr 76px; gap: 8px; align-items: center; }
+.lane-who { display: grid; min-width: 0; font-size: 12px; }
+.lane-who strong, .lane-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lane-track { position: relative; height: 26px; margin-top: 8px; }
+.zone { position: absolute; top: 10px; height: 4px; }
+.zone.warn { left: 0; background: color-mix(in srgb, var(--warn) 30%, transparent); border-radius: 4px 0 0 4px; }
+.zone.bad { background: color-mix(in srgb, var(--bad) 30%, transparent); border-radius: 0 4px 4px 0; }
+.marker { position: absolute; top: 12px; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid var(--bg); }
+.marker.warn { background: var(--warn); }
+.marker.bad { background: var(--bad); }
+.marker-label { position: absolute; top: -12px; transform: translateX(-50%); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lane-btn { font-size: 12px; padding: 3px 8px; }
+@container (max-width: 620px) {
+  .lane-row { grid-template-columns: 1fr 76px; }
+  .lane-track { grid-column: 1 / -1; grid-row: 2; }
+  .lane-axis { margin-left: 0; margin-right: 0; }
+}
 
-.ring { display: flex; align-items: center; gap: 14px; }
-.ring svg { width: 110px; height: 110px; flex: none; }
+/* Gauge. */
+.gauge { display: grid; justify-items: center; text-align: center; gap: 2px; }
+.gauge svg { width: 100%; max-width: 220px; height: auto; }
+.gauge-pct { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; margin-top: -10px; font-variant-numeric: tabular-nums; }
+
 .good { color: var(--good); }
 .loading { opacity: 0.55; transition: opacity 0.15s; }
+@media (prefers-reduced-motion: reduce) { .loading, .step-block { transition: none; } }
+.hero-twin { gap: 5px; margin-top: 10px; } .hero-twin .bar { height: 10px; border-radius: 6px; }

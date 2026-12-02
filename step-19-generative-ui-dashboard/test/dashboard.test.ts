@@ -50,8 +50,8 @@ describe("step 19: show_sales_dashboard", () => {
     const { body } = await mcp(a.token, "tools/list");
     const t = body.result.tools.find((x: { name: string }) => x.name === "show_sales_dashboard");
     expect(t.annotations.readOnlyHint).toBe(true);
-    expect(t._meta.ui.resourceUri).toBe("ui://stockroom/sales-dashboard-v1.html");
-    const { body: res } = await mcp(a.token, "resources/read", { uri: "ui://stockroom/sales-dashboard-v1.html" });
+    expect(t._meta.ui.resourceUri).toBe("ui://stockroom/sales-dashboard-v2.html");
+    const { body: res } = await mcp(a.token, "resources/read", { uri: "ui://stockroom/sales-dashboard-v2.html" }, "ui://stockroom/sales-dashboard-v2.html");
     expect(res.result.contents[0].text).toContain("<html");
   });
 
