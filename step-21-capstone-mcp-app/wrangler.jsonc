@@ -1,0 +1,57 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // SupplyLoop: capstone (step 21). Production Worker; staging neeche "env.staging" mein (alag D1, KV, queues, Workflow).
+  "name": "supplyloop",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-02",
+  // Workers Logs (har console.log JSON) aur automatic traces (fetch, D1, KV, Queues, Durable Objects, Workflows).
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Widgets (dist/widgets/*/index.html, npm run build:widgets) text ki tarah import hote hain.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "vars": { "BASE_URL": "https://supplyloop.awaismudasir10.workers.dev" },
+  // Neon project "supplyloop", branch main, role supplyloop_app (no BYPASSRLS). Query caching OFF: cache company ki
+  // setting (app.tenant_id) nahi dekhta, to ek company ka jawab doosri ko de sakta tha.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ec0c7300b1ea417fbb85a079eeb2bd75" }],
+  // KV: company settings ka cache (thora purana chalega). Har key org:<orgId>:... se shuru.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "56727e4eeeab4909b589d481b55cfde7" }],
+  // Extra: har user ka UserState (purchase-request draft, rate limit, confirmation nonces, webhook subscriptions).
+  "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Extra: Events. Tools aur Workflow event queue par daalte hain; consumer store karta hai aur webhooks bhejta hai.
+  "queues": {
+    "producers": [{ "binding": "EVENTS", "queue": "supplyloop-events" }],
+    "consumers": [
+      { "queue": "supplyloop-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 5, "retry_delay": 30, "dead_letter_queue": "supplyloop-events-dlq" },
+      { "queue": "supplyloop-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 60 }
+    ]
+  },
+  // Extra: purchase request ki approval aur delivery ka intezar (dino tak), ek Cloudflare Workflow.
+  "workflows": [{ "name": "supplyloop-approvals", "binding": "APPROVALS", "class_name": "ApprovalWorkflow" }],
+  // D1 sirf auth: users, sessions, companies (organizations), roles, OAuth clients.
+  "d1_databases": [{ "binding": "AUTH_DB", "database_name": "supplyloop-auth", "database_id": "d253a03d-0203-4cee-9c25-902a9f7536b6", "migrations_dir": "migrations" }],
+
+  "env": {
+    // Staging: production ke saath kuch share nahi (apna D1, KV, queues, Workflow, Neon branch "staging").
+    "staging": {
+      "name": "supplyloop-staging",
+      "vars": { "BASE_URL": "https://supplyloop-staging.awaismudasir10.workers.dev" },
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "0cae020095dd4d228b36d15cb82163a9" }],
+      "kv_namespaces": [{ "binding": "CACHE", "id": "2016f9b529b34421954181f6416a3d7f" }],
+      "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+      "queues": {
+        "producers": [{ "binding": "EVENTS", "queue": "supplyloop-staging-events" }],
+        "consumers": [
+          { "queue": "supplyloop-staging-events", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 5, "retry_delay": 30, "dead_letter_queue": "supplyloop-staging-events-dlq" },
+          { "queue": "supplyloop-staging-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 60 }
+        ]
+      },
+      "workflows": [{ "name": "supplyloop-staging-approvals", "binding": "APPROVALS", "class_name": "ApprovalWorkflow" }],
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "supplyloop-auth-staging", "database_id": "d00f9461-d31b-4c9b-89e1-8247bdb4df88", "migrations_dir": "migrations" }]
+    }
+  }
+}

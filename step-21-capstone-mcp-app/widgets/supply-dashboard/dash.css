@@ -1,0 +1,16 @@
+/* Loop: chaar stage columns, beech mein teer jaisa jod (chain ka ehsaas). */
+.loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@container (max-width: 560px) { .loop { grid-template-columns: repeat(2, 1fr); } }
+.col { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); border-top-width: 3px; border-top-color: var(--accent-c); position: relative; }
+.col:hover { background: color-mix(in srgb, var(--accent-c) 7%, var(--bg)); }
+.col:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 40%; color: var(--muted); font-size: 14px; z-index: 1; }
+@container (max-width: 560px) { .col::after { display: none; } }
+.pipe { display: flex; gap: 4px; }
+.seg { flex-basis: 0; padding: 6px 8px; border-radius: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, var(--ship) 16%, var(--bg)); }
+.seg.delayed { background: color-mix(in srgb, var(--bad) 18%, var(--bg)); }
+.seg.ordered { background: var(--soft); }
+.budget { display: grid; gap: 4px; margin-bottom: 8px; }
+.attn { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.attn li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button.linkish { background: none; border: none; padding: 0; min-height: 44px; font-weight: 600; text-align: left; }
+button.linkish:hover { text-decoration: underline; }

@@ -1,0 +1,55 @@
+/* SupplyLoop ka roop: "operations console". Har stage ka apna rang (Buy indigo, Ship teal, Stock amber, Install pink),
+   numbers tabular, status pills, aur har widget 500px ke andar (directory ki inline hadd). Rang host theme ke upar. */
+:root {
+  --buy: light-dark(#4f46e5, #8b8cf8);
+  --ship: light-dark(#0d9488, #2dd4bf);
+  --stock: light-dark(#d97706, #fbbf24);
+  --install: light-dark(#db2777, #f472b6);
+  --good: var(--color-text-success, light-dark(#047857, #34d399));
+  --bad: var(--color-text-danger, light-dark(#b91c1c, #f87171));
+  --warn: var(--color-text-warning, light-dark(#b45309, #fbbf24));
+  --soft: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.sl { display: grid; gap: 10px; container-type: inline-size; max-height: 500px; overflow: auto; }
+.eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.mono { font-variant-numeric: tabular-nums; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.head h1 { font-size: 20px; letter-spacing: -0.02em; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.panel { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); padding: 12px 14px; min-width: 0; }
+.panel h2 { font-size: 13px; margin: 0 0 8px; font-weight: 600; }
+.stage { border-top: 3px solid var(--accent-c, var(--border)); }
+.stage.buy { --accent-c: var(--buy); }
+.stage.ship { --accent-c: var(--ship); }
+.stage.stock { --accent-c: var(--stock); }
+.stage.install { --accent-c: var(--install); }
+
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.pill.good { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.pill.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.pill.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.pill.info { color: var(--buy); background: color-mix(in srgb, var(--buy) 14%, transparent); }
+
+.big { font-size: 26px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spacer { flex: 1; }
+.small { font-size: 12px; }
+.meter { height: 8px; border-radius: 6px; background: var(--soft); overflow: hidden; display: flex; }
+.meter > span { display: block; height: 100%; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions button { font-size: 13px; }
+button.good-btn { background: var(--good); border-color: var(--good); color: light-dark(#fff, #0b1b14); font-weight: 600; }
+button.bad-btn { border-color: var(--bad); color: var(--bad); }
+.status-line { font-size: 12px; min-height: 16px; }
+table.tight td, table.tight th { padding: 5px 6px; font-size: 13px; }
+
+/* Approval chain: stepper, upar se neeche. */
+.chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.link { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; position: relative; padding-bottom: 10px; }
+.link:not(:last-child)::before { content: ""; position: absolute; left: 12px; top: 24px; bottom: 0; width: 2px; background: var(--border); }
+.dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--muted); }
+.link.done .dot, .link.approved .dot { background: var(--good); color: light-dark(#fff, #0b1b14); }
+.link.rejected .dot { background: var(--bad); color: #fff; }
+.link.expired .dot { background: var(--warn); color: #fff; }
+.link.waiting .dot { background: var(--buy); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--buy) 25%, transparent); }
+.split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+@container (max-width: 520px) { .split { grid-template-columns: 1fr; } }
