@@ -5,6 +5,7 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../shared/styles.css";
+import { ErrorState, Icon, Loading } from "../shared/icons";
 import "../shared/supply.css";
 import { money, pkTime } from "../shared/format";
 import { textOf, useToolData } from "../shared/useToolData";
@@ -35,8 +36,8 @@ function ApprovalCard() {
   const { app, data, setData, error } = useToolData<Data>("ApprovalCard");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  if (error) return <p className="error" role="alert">{error}</p>;
-  if (!data) return <p className="muted">Loading the request…</p>;
+  if (error) return <ErrorState message={error} />;
+  if (!data) return <Loading label="Loading the request…" />;
   const d = data;
 
   async function call(name: string, args: Record<string, unknown>, done: string) {
@@ -64,16 +65,19 @@ function ApprovalCard() {
   return (
     <main className={`sl${busy ? " loading" : ""}`}>
       <header className="head">
-        <div>
-          <span className="eyebrow">
-            Purchase request · {d.department} · {pkTime(d.createdAt)}
-          </span>
-          <h1>
-            {d.requestNo} <span className={`pill ${STATUS_PILL[d.status] ?? ""}`}>{d.status}</span>
-          </h1>
-          <div className="muted small">
-            from <strong>{d.vendor}</strong>
-            {d.neededBy && ` · needed by ${d.neededBy}`}
+        <div className="title-row">
+          <span className="badge-icon" style={{ ["--accent-c" as string]: "var(--buy)" }}><Icon.doc size={16} /></span>
+          <div>
+            <span className="eyebrow">
+              Purchase request · {d.department} · {pkTime(d.createdAt)}
+            </span>
+            <h1>
+              {d.requestNo} <span className={`pill ${STATUS_PILL[d.status] ?? ""}`}>{d.status}</span>
+            </h1>
+            <div className="muted small">
+              from <strong>{d.vendor}</strong>
+              {d.neededBy && ` · needed by ${d.neededBy}`}
+            </div>
           </div>
         </div>
         <div style={{ textAlign: "right" }}>

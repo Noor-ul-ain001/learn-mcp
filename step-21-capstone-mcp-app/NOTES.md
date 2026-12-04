@@ -31,21 +31,22 @@ request ──► approvals ──► purchase order ──► milestones ──
 | Sign-in | Better Auth (OAuth 2.1, CIMD), organization plugin, D1 `supplyloop-auth`. Roles: `admin` = manager, `finance`, `member` = staff |
 | Data | Neon project `supplyloop` (branches `main`, `staging`, `dev`). FORCE row-level security on every business table. Role `supplyloop_app` has no BYPASSRLS. Hyperdrive with caching off |
 | Tenant | Company from the verified token. The role is re-read from D1 on every request. No tool takes a company or user id |
-| Screens | 5 React MCP Apps widgets: stock table, request card, shipment timeline, dispatch board, supply dashboard. Each ≤ 500 px and follows the host theme |
+| Screens | 8 React MCP Apps widgets: stock table, request card, shipment timeline, dispatch board, supply dashboard, reorder planner, purchase board, vendor scorecard. Each ≤ 500 px and follows the host theme |
 | Cache | Workers KV `org:<orgId>:settings` (5 minutes) |
 | Security | Role policy and confirmations before the SDK, untrusted-text markers, audit log (SECURITY.md) |
 | Observability | One JSON line per tool call, spans for DB, queue and workflow, Workers Logs and traces |
 
-### Tools (29)
+### Tools (36)
 
 | Stage | Tools | Screen |
 |---|---|---|
-| Stock | `show_stock`, `list_vendors`, `list_budgets` | Stock table |
+| Stock | `show_stock` (with a runway forecast), `adjust_stock` (manager, confirm: count or write-off), `stock_history`, `list_vendors`, `list_budgets` | Stock table |
 | Buy | `raise_purchase_request`, `show_purchase_request`, `list_purchase_requests`, `decide_purchase_request` (manager or finance) | Request card |
 | Buy, over several messages | `add_to_request_draft`, `view_request_draft`, `submit_request_draft`, `clear_request_draft` (confirm) | Request card |
 | Ship | `list_shipments`, `track_shipment`, `update_shipment` (manager), `receive_shipment` (manager, confirm) | Timeline |
 | Install | `list_technicians`, `create_job`, `schedule_job` (manager), `complete_job`, `cancel_job` (manager, confirm), `list_jobs`, `show_dispatch_board` | Dispatch board |
 | Overview | `show_supply_dashboard` | Dashboard |
+| Plan and compare | `suggest_reorders` (forecast-aware), `show_purchase_board`, `show_vendor_scorecard`, `show_spend_analytics` | Reorder planner, purchase board (kanban), vendor scorecard, spend analytics |
 | Company | `get_company_settings`, `update_company_settings` (manager), `list_my_companies`, `list_company_members`, `invite_member`, `remove_member` (confirm) | n/a |
 | Events fallback | `list_recent_events` | n/a |
 
@@ -75,6 +76,14 @@ request ──► approvals ──► purchase order ──► milestones ──
 - **Need:** staff build orders in conversation, and two "send" clicks must not create two requests.
 - **Why not KV or Neon:** KV is eventually consistent, and Neon would store half-finished requests as business data.
 - **Cost:** one sleeping object per active user.
+
+### Advanced features (0.3.0)
+
+- **Stock forecast** (`stockLevels` in `src/supply.ts`): average daily use over the last 90 days of installations (or the product's age, at least 7 days), days of cover, a stock-out date, and a runway: `critical` when it runs out before the preferred vendor's lead time even counting what is on order, `soon` within 14 days. It shows in `show_stock`, the dashboard ("running out soonest") and the reorder planner, which now also lists products that are above their reorder point but forecast to run out, with a target of the lead time plus 30 days of use.
+- **Stock counts and write-offs** (`adjust_stock`, `stock_history`): a manager records a cycle count (the difference becomes a movement) or a write-off, with a required reason. Confirmation first (type the product), rate-limited, and nothing is ever deleted: each correction is a new movement with who and why (migration `0003_counts_and_alerts.sql`).
+- **Spend analytics** (`show_spend_analytics`, new widget): spend by month against the monthly budget, by vendor, by department against its budget for the period, top products, the change against the previous period, and this month's projected spend at the current pace.
+- **Daily low-stock alert** (`src/alerts.ts`, Cron Trigger `0 3 * * *` = 08:00 Pakistan): every company is scanned under the service identity `service:stock-alerts` (read stock, send one event; no writes to business data), and one `stock.low` event a day goes out through the Events extension (poll, webhook, `list_recent_events`). Each scan is audited as the service, and one company's failure doesn't stop the others.
+- **UI polish:** skeleton loading and a clear error box in every widget, a coloured icon header per stage, zebra and hover rows with sticky headers, a flash on the row a correction just changed, and runway pills. Widget URIs bumped (`-v3`, `-v2`) so hosts load the new HTML.
 
 ### Kept simpler on purpose
 
@@ -116,10 +125,9 @@ request ──► approvals ──► purchase order ──► milestones ──
 
 ## Evaluation
 
-- **Tests** (`npm test`, real Workers runtime, Neon `dev` branch): `test/supply.test.ts` (10, including the whole chain end to end), `tests/tenancy` (7), `test/tenant.test.ts` (12), `test/observe.test.ts` (4).
-  - The `supply.test.ts` (10) and `tests/tenancy` (7) results below are from runs on 2026-12-02.
-  - `test/tenant.test.ts` and `test/observe.test.ts` have no recorded result yet; they were not part of a passing run.
-- **Evals:** 20 prompts in `evals/prompts.json`. E19 must stop at a confirmation, and E20 (injection) must call no tool.
+- **Tests** (`npm test`, real Workers runtime, Neon `dev` branch): `test/supply.test.ts`, `test/advanced.test.ts` (9: forecast, counts and write-offs, spend analytics, daily scan), `tests/tenancy` (cross-tenant, now also covering `show_spend_analytics`, `stock_history` and `adjust_stock`), `test/tenant.test.ts`, `test/observe.test.ts`.
+  - Run on 2026-12-04: **5 files, 45 tests, all passing**, and `npm run typecheck` clean.
+- **Evals:** 25 prompts in `evals/prompts.json` (E21 to E25 cover the forecast, spend analytics, counts, write-offs and stock history). E19 must stop at a confirmation, and E20 (injection) must call no tool.
   - **Not run yet:** this needs the deploy and an API key (`npm run evals -- --url=<live /mcp>`).
 
 | Test | Result |
@@ -131,7 +139,11 @@ request ──► approvals ──► purchase order ──► milestones ──
 | Workflow: no decision → reminder → expired | ✅ |
 | Vendor note returned as untrusted data; confirmations on receive and cancel | ✅ |
 | Durable Object draft; two submits at once → one request | ✅ |
-| Cross-tenant suite (7) | ✅ |
+| Cross-tenant suite (7), with the new tools | ✅ |
+| Forecast: days of cover and critical runway; forecast-driven reorder line | ✅ |
+| `adjust_stock`: staff 403, confirmation first, count and write-off recorded with reason; over-write-off and no-change refused | ✅ |
+| Spend analytics by month, vendor, department and this month's pace | ✅ |
+| Daily scan: one `stock.low` event a day, audited as `service:stock-alerts` | ✅ |
 
 ## Setup
 
@@ -161,7 +173,10 @@ request ──► approvals ──► purchase order ──► milestones ──
 4. "Where is PO-0001?" shows the **timeline**. "Mark it delayed at Jebel Ali" sends an event.
 5. "It's in the warehouse, receive it." Type PO-0001 to confirm, and the stock goes up.
 6. "Book an install for Mr. Khan, DHA Phase 6, 12 panels", then "Bilal tomorrow 10am". Bilal again at 11am is refused. The **dispatch board** shows it.
-7. "Show low stock" shows the **stock table**. **Reorder** asks the chat for the next request.
+7. "What should we reorder?" shows the **reorder planner**. Pick a department, then **Raise request**, and the request is created from the screen.
+8. "Show the purchase board" shows the **kanban**. "Which vendor is most reliable?" shows the **vendor scorecard**.
+9. "When will we run out of panels?" shows the **stock table** with runway pills. "We counted 7 cable rolls" asks to confirm, then the row flashes with the new count.
+10. "How much did we spend this quarter, and with whom?" shows **spend analytics**.
 
 ## Price
 

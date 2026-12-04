@@ -189,6 +189,11 @@ export async function seedCompany(orgId: string, opts: { budget?: number; vendor
       [orgId],
     );
     await db.query(`INSERT INTO technicians (org_id, name, skill) VALUES ($1, 'Bilal', 'solar'), ($1, 'Sana', 'both')`, [orgId]);
+    await db.query(
+      `UPDATE products p SET preferred_vendor_id = v.vendor_id FROM vendors v
+        WHERE p.org_id = $1 AND v.org_id = $1 AND v.name = CASE WHEN p.sku = 'CBL-6' THEN 'Karachi Cables' ELSE 'Jinko Distributor' END`,
+      [orgId],
+    );
   });
 }
 

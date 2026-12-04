@@ -1,13 +1,14 @@
 // Shipment timeline (track_shipment, update_shipment). Upar ek "route" track: ordered → in transit → customs →
 // delivered, current stage roshan, delayed ho to laal jhanda. Neeche har milestone (waqt, jagah, note) ek log mein.
 // Notes vendor/staff ka likha untrusted text hai: sirf text ki tarah dikhte hain, kabhi HTML nahi (React escape karta hai).
-import { StrictMode } from "react";
+import { StrictMode, type JSX } from "react";
 import { createRoot } from "react-dom/client";
 import "../shared/styles.css";
 import "../shared/supply.css";
 import "./timeline.css";
 import { label, pkTime } from "../shared/format";
 import { useToolData } from "../shared/useToolData";
+import { ErrorState, Icon, Loading } from "../shared/icons";
 
 type Status = "ordered" | "in_transit" | "customs" | "delayed" | "delivered";
 type Data = {
@@ -23,12 +24,12 @@ type Data = {
   updates: { seq: number; status: Status; location: string | null; note: string | null; at: string }[];
 };
 const STAGES: Status[] = ["ordered", "in_transit", "customs", "delivered"];
-const ICON: Record<Status, string> = { ordered: "📄", in_transit: "🚢", customs: "🛃", delayed: "⚠", delivered: "📦" };
+const ICON: Record<Status, (p: { size?: number }) => JSX.Element> = { ordered: Icon.doc, in_transit: Icon.ship, customs: Icon.customs, delayed: Icon.warning, delivered: Icon.box };
 
 function Timeline() {
   const { app, data, error } = useToolData<Data>("ShipmentTimeline");
-  if (error) return <p className="error" role="alert">{error}</p>;
-  if (!data) return <p className="muted">Finding the shipment…</p>;
+  if (error) return <ErrorState message={error} />;
+  if (!data) return <Loading label="Finding the shipment…" />;
   const d = data;
   // Delayed ka matlab: aakhri asal stage par ruka hua (delay se pehle wali update).
   const lastReal = [...d.updates].reverse().find((u) => u.status !== "delayed")?.status ?? "ordered";
@@ -38,17 +39,20 @@ function Timeline() {
   return (
     <main className="sl">
       <header className="head">
-        <div>
-          <span className="eyebrow">
-            Shipment · {d.requestNo} · {d.vendor}
-          </span>
-          <h1>
-            {d.poNo} <span className={`pill ${statusPill}`}>{label(d.status)}</span>
-            {d.daysLate > 0 && <span className="pill bad">{d.daysLate}d late</span>}
-          </h1>
-          <div className="muted small">
-            {d.carrier ?? "Carrier not set"}
-            {d.containerNo && ` · ${d.containerNo}`}
+        <div className="title-row">
+          <span className="badge-icon" style={{ ["--accent-c" as string]: "var(--ship)" }}><Icon.ship size={16} /></span>
+          <div>
+            <span className="eyebrow">
+              Shipment · {d.requestNo} · {d.vendor}
+            </span>
+            <h1>
+              {d.poNo} <span className={`pill ${statusPill}`}>{label(d.status)}</span>
+              {d.daysLate > 0 && <span className="pill bad">{d.daysLate}d late</span>}
+            </h1>
+            <div className="muted small">
+              {d.carrier ?? "Carrier not set"}
+              {d.containerNo && ` · ${d.containerNo}`}
+            </div>
           </div>
         </div>
         <div style={{ textAlign: "right" }}>
@@ -61,7 +65,7 @@ function Timeline() {
         <ol className="route">
           {STAGES.map((s, i) => (
             <li key={s} className={i < at ? "past" : i === at ? (d.status === "delayed" ? "now delayed" : "now") : "next"}>
-              <span className="stop" aria-hidden="true">{i === at && d.status === "delayed" ? ICON.delayed : ICON[s]}</span>
+              <span className="stop" aria-hidden="true">{(i === at && d.status === "delayed" ? ICON.delayed : ICON[s])({ size: 20 })}</span>
               <span className="small">{label(s)}</span>
             </li>
           ))}

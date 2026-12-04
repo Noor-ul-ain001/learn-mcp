@@ -9,6 +9,7 @@ import "../shared/supply.css";
 import "./board.css";
 import { pkHour, pkTime } from "../shared/format";
 import { textOf, useToolData } from "../shared/useToolData";
+import { Empty, ErrorState, Icon, Loading } from "../shared/icons";
 
 type Job = { jobNo: string; customer: string; area: string; product: string; quantity: number; technician: string | null; start: string | null; end: string | null; slaDue: string; status: string; slaRisk: string };
 type Data = { day: string; technicians: { name: string; skill: string; jobs: Job[] }[]; unscheduled: Job[]; highlight: string | null };
@@ -21,8 +22,8 @@ function Board() {
   const { app, data, setData, error } = useToolData<Data>("DispatchBoard");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  if (error) return <p className="error" role="alert">{error}</p>;
-  if (!data) return <p className="muted">Loading the board…</p>;
+  if (error) return <ErrorState message={error} />;
+  if (!data) return <Loading label="Loading the board…" />;
   const d = data;
 
   async function go(day: string) {
@@ -44,9 +45,12 @@ function Board() {
   return (
     <main className={`sl${busy ? " loading" : ""}`}>
       <header className="head">
-        <div>
-          <span className="eyebrow">Dispatch board</span>
-          <h1>{new Date(`${d.day}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" })}</h1>
+        <div className="title-row">
+          <span className="badge-icon" style={{ ["--accent-c" as string]: "var(--install)" }}><Icon.wrench size={16} /></span>
+          <div>
+            <span className="eyebrow">Dispatch board</span>
+            <h1>{new Date(`${d.day}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" })}</h1>
+          </div>
         </div>
         <div className="row">
           <button onClick={() => go(shift(d.day, -1))} disabled={busy} aria-label="Previous day">‹</button>
@@ -64,6 +68,7 @@ function Board() {
               ))}
             </div>
           </div>
+          {d.technicians.length === 0 && <Empty icon={<Icon.wrench />} title="No active technicians" hint="Add technicians to start scheduling installs." />}
           {d.technicians.map((t) => (
             <div className="lane" key={t.name}>
               <span className="who">

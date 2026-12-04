@@ -31,6 +31,8 @@
     ]
   },
   // Extra: purchase request ki approval aur delivery ka intezar (dino tak), ek Cloudflare Workflow.
+  // Roz 03:00 UTC = 08:00 Pakistan: low-stock scan (src/alerts.ts).
+  "triggers": { "crons": ["0 3 * * *"] },
   "workflows": [{ "name": "supplyloop-approvals", "binding": "APPROVALS", "class_name": "ApprovalWorkflow" }],
   // D1 sirf auth: users, sessions, companies (organizations), roles, OAuth clients.
   "d1_databases": [{ "binding": "AUTH_DB", "database_name": "supplyloop-auth", "database_id": "d253a03d-0203-4cee-9c25-902a9f7536b6", "migrations_dir": "migrations" }],
@@ -50,6 +52,7 @@
           { "queue": "supplyloop-staging-events-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 60 }
         ]
       },
+      "triggers": { "crons": ["0 3 * * *"] },
       "workflows": [{ "name": "supplyloop-staging-approvals", "binding": "APPROVALS", "class_name": "ApprovalWorkflow" }],
       "d1_databases": [{ "binding": "AUTH_DB", "database_name": "supplyloop-auth-staging", "database_id": "d00f9461-d31b-4c9b-89e1-8247bdb4df88", "migrations_dir": "migrations" }]
     }

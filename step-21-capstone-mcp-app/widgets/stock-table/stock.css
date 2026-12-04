@@ -1,0 +1,9 @@
+/* Stock grid: har number apne column mein (spreadsheet jaisa), product ke neeche patli level bar. */
+.grid td.product { min-width: 170px; }
+.grid td.product > strong, .grid td.product > .muted { display: block; }
+.grid .qty { font-weight: 650; }
+.grid th.act, .grid td.act { width: 1%; white-space: nowrap; text-align: right; }
+.level { position: relative; display: flex; height: 3px; margin-top: 3px; background: var(--rule-soft); border-radius: 1px; max-width: 180px; }
+.level > span { display: block; height: 100%; }
+.level > i { position: absolute; top: -2px; bottom: -2px; width: 1.5px; background: var(--ink); }
+button.chip.ghost { background: transparent; color: var(--ink-2); }

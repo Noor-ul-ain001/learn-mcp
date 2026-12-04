@@ -1,68 +1,105 @@
-/* Host ke CSS variables (useHostStyles lagata hai) pehle; host na de to light-dark() fallback,
-   jo color-scheme (host ka theme) ke mutabiq light ya dark rang chunta hai. */
+/* SupplyLoop base. Apna palette (light aur dark dono mein WCAG AA se upar), host se sirf font aur light/dark theme.
+   Pehle rang host ke variables se aate the aur color-mix se halke hote the: contrast kam tha. Ab ink aur rules pakke. */
 :root {
   color-scheme: light dark;
-  --bg: var(--color-background-primary, light-dark(#ffffff, #1f1f1e));
-  --bg-2: var(--color-background-secondary, light-dark(#f6f6f4, #2a2a28));
-  --text: var(--color-text-primary, light-dark(#1d1d1b, #f2f1ec));
-  --muted: var(--color-text-secondary, light-dark(#5f5e5a, #b5b3ab));
-  --border: var(--color-border-primary, light-dark(#e2e0da, #3d3c38));
-  --accent: var(--color-text-info, light-dark(#2563eb, #7aa7ff));
-  --bar: light-dark(#3b82f6, #6f9dff);
-  --danger: var(--color-text-danger, light-dark(#b42318, #ff8a80));
-  --success: var(--color-text-success, light-dark(#13795b, #6ee7b7));
-  --radius: var(--border-radius-md, 8px);
+
+  /* Purane naam (widgets inhi ko use karte hain) naye palette par. */
+  --bg: var(--paper);
+  --bg-2: var(--sheet-head);
+  --text: var(--ink);
+  --muted: var(--ink-2);
+  --border: var(--rule);
+  --danger: var(--bad);
+  --success: var(--good);
+  --radius: 6px;
+  --paper: #ffffff;
+  --sheet-head: #f0f2f5;
+  --rule: #d3d8e0;
+  --rule-soft: #e6e9ee;
+  --ink: #12151a;
+  --ink-2: #454e5e;
+  --accent: #2547d0;
+  --on-accent: #ffffff;
 }
+/* Dark: host ka theme (data-theme, useHostStyles lagata hai), warna OS ki setting. light-dark() custom
+   properties mein har browser mein bharose ke qabil nahi tha (dark host mein light rang aate the). */
+:root[data-theme="dark"] {
+  --paper: #17191e;
+  --sheet-head: #20232a;
+  --rule: #353a45;
+  --rule-soft: #272b33;
+  --ink: #eceef2;
+  --ink-2: #adb5c2;
+  --accent: #8fa8ff;
+  --on-accent: #0e1324;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #17191e;
+    --sheet-head: #20232a;
+    --rule: #353a45;
+    --rule-soft: #272b33;
+    --ink: #eceef2;
+    --ink-2: #adb5c2;
+    --accent: #8fa8ff;
+    --on-accent: #0e1324;
+  }
+}
+
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 12px;
+  padding: 10px;
   background: transparent;
-  color: var(--text);
-  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
-  font-size: var(--font-text-sm-size, 14px);
-  line-height: 1.45;
+  color: var(--ink);
+  font-family: var(--font-sans, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1 { font-size: var(--font-heading-sm-size, 16px); font-weight: var(--font-weight-semibold, 600); margin: 0 0 2px; }
-.sub { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+h1 { font-size: 15px; font-weight: 650; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 12.5px; margin: 0; font-weight: 600; }
+.sub { color: var(--ink-2); font-size: 12px; margin: 0 0 8px; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.muted { color: var(--muted); }
-.error { color: var(--danger); }
-.success { color: var(--success); }
+.muted { color: var(--ink-2); }
+.error { color: var(--bad); }
+.success, .good { color: var(--good); }
 
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-th { font-weight: var(--font-weight-semibold, 600); color: var(--muted); font-size: 12px; }
-tfoot td { font-weight: var(--font-weight-semibold, 600); border-bottom: none; }
-.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); }
-.scroll th { position: sticky; top: 0; background: var(--bg-2); }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+th { font-weight: 600; color: var(--ink-2); font-size: 11.5px; }
+tfoot td { font-weight: 600; border-bottom: none; }
+.scroll { max-height: 420px; overflow: auto; border: 1px solid var(--rule); border-radius: var(--radius); }
+.scroll th { position: sticky; top: 0; background: var(--sheet-head); }
 
 button, select, input {
   font: inherit;
-  color: inherit;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 5px 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 4px 10px;
 }
-button { cursor: pointer; background: var(--bg-2); }
-/* Step 20 (directory review): har button kam az kam 44px uncha, ungli se dabane layak. */
-button { min-height: 44px; }
-button:hover:not(:disabled) { border-color: var(--accent); }
-button:disabled { opacity: 0.55; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #10131a); font-weight: 600; }
-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+/* Compact: mouse par 30px. Touch screen (pointer: coarse) par 44px, directory ki touch-target shart (step 20). */
+button { cursor: pointer; min-height: 30px; font-weight: 550; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+select, input { min-height: 30px; }
+@media (pointer: coarse) { button, select, input { min-height: 44px; } }
+button:hover:not(:disabled) { border-color: var(--ink-2); background: var(--sheet-head); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); border-color: transparent; }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+button[aria-pressed="true"]:hover:not(:disabled) { background: var(--ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .spacer { flex: 1; }
-.mt { margin-top: 10px; }
+.mt { margin-top: 8px; }
 
-/* Step 14: TaskStatus. Chhota spinner jab report chal rahi ho; harkat kam karne ki setting par ruk jata hai. */
-.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--muted, #888); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -0.1em; }
+.spinner { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--ink-2); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -0.1em; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-h2 { font-size: 1em; margin: 12px 0 4px; }

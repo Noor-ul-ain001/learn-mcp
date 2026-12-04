@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { build } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 
-const WIDGETS = ["stock-table", "approval-card", "shipment-timeline", "dispatch-board", "supply-dashboard"];
+const WIDGETS = ["stock-table", "approval-card", "shipment-timeline", "dispatch-board", "supply-dashboard", "reorder-planner", "purchase-board", "vendor-scorecard", "spend-analytics"];
 // Resource ek dafa fetch hota hai (har tool result mein nahi), phir bhi chhota rakho: React + react-dom +
 // ext-apps (zod ke saath) mil kar ~450 KB minified hain, gzip par ~130 KB. Is se bara ho to build fail.
 const MAX_BYTES = 600_000;

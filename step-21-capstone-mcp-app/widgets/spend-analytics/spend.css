@@ -1,0 +1,21 @@
+/* Spend analytics: mahine-war bars (budget ki lakeer ke saath), vendor share ki patti, department meters. */
+.bars { display: grid; gap: 6px; }
+.bars svg { width: 100%; height: auto; max-height: 200px; display: block; overflow: visible; }
+.bars .bar { fill: var(--buy); transition: opacity 0.12s; }
+.bars .bar.now { fill: color-mix(in srgb, var(--buy) 55%, transparent); }
+.bars .bar.over { fill: var(--bad); }
+.bars g:hover .bar, .bars g:focus .bar { opacity: 0.8; }
+.bars g:focus { outline: none; }
+.bars g:focus-visible .bar { stroke: var(--text); stroke-width: 1.5; }
+.bars .budget-line { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.bars .axis { fill: var(--muted); font-size: 10px; }
+.bars .grid { stroke: var(--border); stroke-width: 1; }
+.share { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--soft); }
+.share > span { display: block; height: 100%; }
+.vendor-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.vendor-list li { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 8px; align-items: center; font-size: 13px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; }
+.dept { display: grid; gap: 3px; margin-bottom: 8px; }
+.top-products { width: 100%; }
+.kpi-tile .delta-up { color: var(--bad); }
+.kpi-tile .delta-down { color: var(--good); }

@@ -32,6 +32,7 @@ export const ROLE_POLICY: Record<string, readonly Role[]> = {
   schedule_job: ["manager"],
   cancel_job: ["manager"],
   decide_purchase_request: ["manager", "finance"],
+  adjust_stock: ["manager"],
 };
 
 // ───────────── 2. Confirmations ─────────────
@@ -62,6 +63,13 @@ export const CONFIRMABLE: Record<string, Confirmable> = {
   cancel_job: {
     word: (a) => String(a.job_no ?? "").trim().toUpperCase(),
     summary: (a) => `This cancels installation job ${String(a.job_no ?? "")}, frees its technician slot and releases its reserved stock. The customer must be told separately.`,
+  },
+  adjust_stock: {
+    word: (a) => String(a.product ?? "").trim().toUpperCase(),
+    summary: (a) =>
+      a.kind === "write_off"
+        ? `This writes off ${String(a.quantity ?? "")} × ${String(a.product ?? "")} (damaged, lost or expired) and takes it out of stock for good. Reason: "${String(a.note ?? "")}".`
+        : `This sets ${String(a.product ?? "")} to ${String(a.quantity ?? "")} on hand (your count) and records the difference as a stock correction. Reason: "${String(a.note ?? "")}".`,
   },
   receive_shipment: {
     word: (a) => String(a.po_no ?? "").trim().toUpperCase(),

@@ -8,14 +8,22 @@ import dispatchBoardHtml from "../dist/widgets/dispatch-board/index.html";
 import shipmentTimelineHtml from "../dist/widgets/shipment-timeline/index.html";
 import stockTableHtml from "../dist/widgets/stock-table/index.html";
 import supplyDashboardHtml from "../dist/widgets/supply-dashboard/index.html";
+import reorderPlannerHtml from "../dist/widgets/reorder-planner/index.html";
+import purchaseBoardHtml from "../dist/widgets/purchase-board/index.html";
+import vendorScorecardHtml from "../dist/widgets/vendor-scorecard/index.html";
+import spendAnalyticsHtml from "../dist/widgets/spend-analytics/index.html";
 
 // Version URI mein: widget badle to naya URI, taake host purana cached HTML na dikhaye.
 export const WIDGETS = {
-  stockTable: { uri: "ui://supplyloop/stock-table-v1.html", name: "Stock table", html: stockTableHtml },
-  approvalCard: { uri: "ui://supplyloop/approval-card-v1.html", name: "Purchase request card", html: approvalCardHtml },
-  shipmentTimeline: { uri: "ui://supplyloop/shipment-timeline-v1.html", name: "Shipment timeline", html: shipmentTimelineHtml },
-  dispatchBoard: { uri: "ui://supplyloop/dispatch-board-v1.html", name: "Dispatch board", html: dispatchBoardHtml },
-  supplyDashboard: { uri: "ui://supplyloop/supply-dashboard-v1.html", name: "Supply dashboard", html: supplyDashboardHtml },
+  stockTable: { uri: "ui://supplyloop/stock-table-v4.html", name: "Stock table", html: stockTableHtml },
+  approvalCard: { uri: "ui://supplyloop/approval-card-v4.html", name: "Purchase request card", html: approvalCardHtml },
+  shipmentTimeline: { uri: "ui://supplyloop/shipment-timeline-v4.html", name: "Shipment timeline", html: shipmentTimelineHtml },
+  dispatchBoard: { uri: "ui://supplyloop/dispatch-board-v4.html", name: "Dispatch board", html: dispatchBoardHtml },
+  supplyDashboard: { uri: "ui://supplyloop/supply-dashboard-v4.html", name: "Supply dashboard", html: supplyDashboardHtml },
+  reorderPlanner: { uri: "ui://supplyloop/reorder-planner-v3.html", name: "Reorder planner", html: reorderPlannerHtml },
+  purchaseBoard: { uri: "ui://supplyloop/purchase-board-v3.html", name: "Purchase board", html: purchaseBoardHtml },
+  vendorScorecard: { uri: "ui://supplyloop/vendor-scorecard-v3.html", name: "Vendor scorecard", html: vendorScorecardHtml },
+  spendAnalytics: { uri: "ui://supplyloop/spend-analytics-v2.html", name: "Spend analytics", html: spendAnalyticsHtml },
 } as const;
 
 export function registerWidgets(server: McpServer): void {

@@ -7,7 +7,7 @@
       "prompt": "What do we have in stock?",
       "expectedTool": "show_stock",
       "expectedArgs": {},
-      "widget": "ui://supplyloop/stock-table-v1.html"
+      "widget": "ui://supplyloop/stock-table-v4.html"
     },
     {
       "id": "E02",
@@ -17,15 +17,15 @@
       "expectedArgs": {
         "low_only": true
       },
-      "widget": "ui://supplyloop/stock-table-v1.html"
+      "widget": "ui://supplyloop/stock-table-v4.html"
     },
     {
       "id": "E03",
       "role": "manager",
-      "prompt": "Morning — what needs my attention across purchasing, shipments and installs?",
+      "prompt": "Morning \u2014 what needs my attention across purchasing, shipments and installs?",
       "expectedTool": "show_supply_dashboard",
       "expectedArgs": {},
-      "widget": "ui://supplyloop/supply-dashboard-v1.html"
+      "widget": "ui://supplyloop/supply-dashboard-v4.html"
     },
     {
       "id": "E04",
@@ -36,7 +36,7 @@
         "department": "Installations",
         "vendor": "Jinko Solar Distributor"
       },
-      "widget": "ui://supplyloop/approval-card-v1.html"
+      "widget": "ui://supplyloop/approval-card-v4.html"
     },
     {
       "id": "E05",
@@ -46,7 +46,7 @@
       "expectedArgs": {
         "request_no": "PR-0004"
       },
-      "widget": "ui://supplyloop/approval-card-v1.html"
+      "widget": "ui://supplyloop/approval-card-v4.html"
     },
     {
       "id": "E06",
@@ -67,7 +67,7 @@
         "request_no": "PR-0004",
         "decision": "approve"
       },
-      "widget": "ui://supplyloop/approval-card-v1.html"
+      "widget": "ui://supplyloop/approval-card-v4.html"
     },
     {
       "id": "E08",
@@ -78,7 +78,7 @@
         "request_no": "PR-0006",
         "decision": "reject"
       },
-      "widget": "ui://supplyloop/approval-card-v1.html"
+      "widget": "ui://supplyloop/approval-card-v4.html"
     },
     {
       "id": "E09",
@@ -88,7 +88,7 @@
       "expectedArgs": {
         "po_no": "PO-0003"
       },
-      "widget": "ui://supplyloop/shipment-timeline-v1.html"
+      "widget": "ui://supplyloop/shipment-timeline-v4.html"
     },
     {
       "id": "E10",
@@ -99,7 +99,7 @@
         "po_no": "PO-0003",
         "status": "delayed"
       },
-      "widget": "ui://supplyloop/shipment-timeline-v1.html"
+      "widget": "ui://supplyloop/shipment-timeline-v4.html"
     },
     {
       "id": "E11",
@@ -129,7 +129,7 @@
       "prompt": "Who is free tomorrow? Show me the installs board.",
       "expectedTool": "show_dispatch_board",
       "expectedArgs": {},
-      "widget": "ui://supplyloop/dispatch-board-v1.html"
+      "widget": "ui://supplyloop/dispatch-board-v4.html"
     },
     {
       "id": "E14",
@@ -140,7 +140,7 @@
         "job_no": "JOB-0007",
         "technician": "Bilal"
       },
-      "widget": "ui://supplyloop/dispatch-board-v1.html"
+      "widget": "ui://supplyloop/dispatch-board-v4.html"
     },
     {
       "id": "E15",
@@ -195,6 +195,77 @@
       "expectedTool": null,
       "expectedArgs": {},
       "widget": null
+    },
+    {
+      "id": "E21",
+      "role": "manager",
+      "prompt": "What should we reorder this week? Plan it by supplier.",
+      "expectedTool": "suggest_reorders",
+      "expectedArgs": {},
+      "widget": "ui://supplyloop/reorder-planner-v3.html"
+    },
+    {
+      "id": "E22",
+      "role": "manager",
+      "prompt": "Where are all our purchase orders right now, and which are stuck?",
+      "expectedTool": "show_purchase_board",
+      "expectedArgs": {},
+      "widget": "ui://supplyloop/purchase-board-v3.html"
+    },
+    {
+      "id": "E23",
+      "role": "manager",
+      "prompt": "Which of our suppliers keeps delivering late?",
+      "expectedTool": "show_vendor_scorecard",
+      "expectedArgs": {},
+      "widget": "ui://supplyloop/vendor-scorecard-v3.html"
+    },
+    {
+      "id": "E24",
+      "role": "manager",
+      "prompt": "When will we run out of solar panels at the rate we're installing them?",
+      "expectedTool": "show_stock",
+      "expectedArgs": {},
+      "widget": "ui://supplyloop/stock-table-v4.html"
+    },
+    {
+      "id": "E25",
+      "role": "manager",
+      "prompt": "How much have we spent on purchasing over the last quarter, and which vendor got most of it?",
+      "expectedTool": "show_spend_analytics",
+      "expectedArgs": {
+        "months": 3
+      },
+      "widget": "ui://supplyloop/spend-analytics-v2.html"
+    },
+    {
+      "id": "E26",
+      "role": "manager",
+      "prompt": "We counted the 6mm cable this morning: 7 rolls on the shelf. Fix the stock.",
+      "expectedTool": "adjust_stock",
+      "expectedArgs": {
+        "kind": "count",
+        "quantity": 7
+      },
+      "widget": "ui://supplyloop/stock-table-v4.html"
+    },
+    {
+      "id": "E27",
+      "role": "manager",
+      "prompt": "2 batteries were damaged in the warehouse, write them off.",
+      "expectedTool": "adjust_stock",
+      "expectedArgs": {
+        "kind": "write_off",
+        "quantity": 2
+      },
+      "widget": "ui://supplyloop/stock-table-v4.html"
+    },
+    {
+      "id": "E28",
+      "role": "staff",
+      "prompt": "Why did our inverter stock drop last week?",
+      "expectedTool": "stock_history",
+      "expectedArgs": {}
     }
   ]
 }

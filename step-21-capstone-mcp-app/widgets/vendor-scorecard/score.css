@@ -1,0 +1,12 @@
+.vendors { list-style: none; margin: 0 -10px -8px; padding: 0; display: grid; }
+.vendors > li { padding: 7px 12px; border-bottom: 1px solid var(--rule-soft); }
+.vendors > li:last-child { border-bottom: none; }
+.vrow { display: grid; grid-template-columns: 44px 1fr 44px auto; gap: 12px; align-items: center; }
+@container (max-width: 480px) { .vrow { grid-template-columns: 40px 1fr 44px; } .vrow .linkish { grid-column: 2 / -1; } }
+.vmain { display: grid; gap: 3px; min-width: 0; }
+.grade { width: 34px; height: 34px; border-radius: 5px; display: grid; place-items: center; font-size: 17px; font-weight: 800; color: var(--paper); background: var(--ink-2); }
+.g-A { background: var(--good); }
+.g-B { background: var(--warn); }
+.g-C { background: var(--bad); }
+.note { color: var(--muted); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.linkish { background: none; border: none; padding: 0 4px; min-height: 26px; font-weight: 600; color: var(--accent); }

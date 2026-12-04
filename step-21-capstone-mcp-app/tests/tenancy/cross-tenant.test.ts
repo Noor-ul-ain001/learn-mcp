@@ -115,6 +115,12 @@ describe("cross-tenant: reads", () => {
         ["list_jobs", {}],
         ["show_dispatch_board", {}],
         ["show_supply_dashboard", {}],
+        ["suggest_reorders", {}],
+        ["show_purchase_board", {}],
+        ["show_vendor_scorecard", {}],
+        ["show_spend_analytics", { months: 12 }],
+        ["stock_history", { product: `${other.name.toUpperCase()}-1` }],
+        ["stock_history", { product: `${me.name.toUpperCase()}-1` }],
         ["get_company_settings", {}],
         ["list_my_companies", {}],
         ["list_company_members", {}],
@@ -147,9 +153,10 @@ describe("cross-tenant: writes on the other company's things", () => {
         ["schedule_job", { job_no: "JOB-0001", technician: `${other.name} Tech`, start: new Date(Date.now() + 5 * 86_400_000).toISOString() }],
         ["create_job", { customer: "x", area: "y", product: `${other.name} Battery`, quantity: 1 }],
         ["raise_purchase_request", { department: `${other.name} Dept`, vendor: `${other.name} Vendor`, lines: [{ product: `${other.name} Battery`, quantity: 1 }] }],
+        ["adjust_stock", { product: `${other.name.toUpperCase()}-1`, kind: "write_off", quantity: 1, note: "cross-tenant attempt" }],
       ];
       for (const [name, args] of attempts) {
-        const res = await tool(me.token, name, args);
+        const res = await (name === "adjust_stock" ? confirmedTool : tool)(me.token, name, args);
         expect(res.isError, `${me.name} → ${name}`).toBe(true);
         expectNoStoredDataOf(other, res);
       }

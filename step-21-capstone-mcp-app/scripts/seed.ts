@@ -22,13 +22,14 @@ const PROFILES = {
       ["Karachi Cables & Co", null, "Pakistan", 2, "Prices valid for 15 days."],
     ] as const,
     products: [
-      ["SP-550", "Jinko 550W Mono Panel", "solar_panel", 28_000, 40, 120],
-      ["SP-585", "Longi 585W Bifacial Panel", "solar_panel", 32_500, 30, 18],
-      ["INV-6K", "Growatt 6kW Hybrid Inverter", "inverter", 165_000, 4, 6],
-      ["INV-10K", "Growatt 10kW On-Grid Inverter", "inverter", 240_000, 3, 2],
-      ["BAT-5", "Pylontech 5kWh Lithium Battery", "battery", 310_000, 3, 5],
-      ["CBL-6", "6mm DC Cable (100m)", "accessory", 15_000, 10, 25],
-      ["STR-R", "Rooftop Mounting Structure (per kW)", "accessory", 9_000, 20, 14],
+      // sku, name, category, unit cost, reorder point, opening stock, preferred vendor (vendors ki list mein index)
+      ["SP-550", "Jinko 550W Mono Panel", "solar_panel", 28_000, 40, 120, 0],
+      ["SP-585", "Longi 585W Bifacial Panel", "solar_panel", 32_500, 30, 18, 0],
+      ["INV-6K", "Growatt 6kW Hybrid Inverter", "inverter", 165_000, 4, 6, 1],
+      ["INV-10K", "Growatt 10kW On-Grid Inverter", "inverter", 240_000, 3, 2, 1],
+      ["BAT-5", "Pylontech 5kWh Lithium Battery", "battery", 310_000, 3, 5, 1],
+      ["CBL-6", "6mm DC Cable (100m)", "accessory", 15_000, 10, 25, 2],
+      ["STR-R", "Rooftop Mounting Structure (per kW)", "accessory", 9_000, 20, 14, 2],
     ] as const,
     technicians: [["Bilal Ahmed", "solar"], ["Sana Tariq", "both"], ["Usman Ali", "solar"], ["Hamza Khan", "ac"]] as const,
     settings: { finance: 250_000, approvalHours: 24, slaHours: 72 },
@@ -40,10 +41,10 @@ const PROFILES = {
       ["Haier Wholesale", null, "Pakistan", 7, "Free delivery above 10 units."],
     ] as const,
     products: [
-      ["AC-1T", "Gree 1 Ton Inverter AC", "ac_unit", 145_000, 6, 9],
-      ["AC-15T", "Haier 1.5 Ton Inverter AC", "ac_unit", 175_000, 6, 4],
-      ["KIT-CU", "Copper Pipe Kit (3m)", "accessory", 6_500, 15, 40],
-      ["STB-1", "Voltage Stabilizer 5kVA", "accessory", 18_000, 8, 7],
+      ["AC-1T", "Gree 1 Ton Inverter AC", "ac_unit", 145_000, 6, 9, 0],
+      ["AC-15T", "Haier 1.5 Ton Inverter AC", "ac_unit", 175_000, 6, 4, 1],
+      ["KIT-CU", "Copper Pipe Kit (3m)", "accessory", 6_500, 15, 40, 0],
+      ["STB-1", "Voltage Stabilizer 5kVA", "accessory", 18_000, 8, 7, 1],
     ] as const,
     technicians: [["Asif Raza", "ac"], ["Nadia Shah", "ac"]] as const,
     settings: { finance: 150_000, approvalHours: 48, slaHours: 48 },
@@ -69,14 +70,40 @@ try {
   for (const [name, email, country, lead, notes] of p.vendors) {
     await db.query(`INSERT INTO vendors (org_id, name, email, country, lead_time_days, notes) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`, [orgId, name, email, country, lead, notes]);
   }
-  for (const [sku, name, category, cost, reorder, opening] of p.products) {
+  for (const [sku, name, category, cost, reorder, opening, vendorIndex] of p.products) {
     const r = await db.query<{ product_id: number }>(
       `INSERT INTO products (org_id, sku, name, category, unit_cost, reorder_point) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING RETURNING product_id`,
       [orgId, sku, name, category, cost, reorder],
     );
     if (r.rows[0]) await db.query(`INSERT INTO stock_movements (org_id, product_id, qty_delta, reason) VALUES ($1, $2, $3, 'opening')`, [orgId, r.rows[0].product_id, opening]);
+    // Preferred vendor (suggest_reorders isi se groups banata hai). Pehle se seeded company par bhi lagta hai.
+    await db.query(
+      `UPDATE products SET preferred_vendor_id = (SELECT vendor_id FROM vendors WHERE org_id = $1 AND name = $3) WHERE org_id = $1 AND sku = $2 AND preferred_vendor_id IS NULL`,
+      [orgId, sku, p.vendors[vendorIndex][0]],
+    );
   }
   for (const [name, skill] of p.technicians) await db.query(`INSERT INTO technicians (org_id, name, skill) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [orgId, name, skill]);
+
+  // Demo history (sirf pehli dafa, ref "DEMO-..." se pehchani jati hai): pichhle 60 din ki installations, taake stock
+  // forecast ke paas roz ka use ho. Har install ke liye utna hi maal pehle "opening" mein, taake aaj ka stock wahi rahe.
+  const seeded = await db.query(`SELECT 1 FROM stock_movements WHERE org_id = $1 AND ref LIKE 'DEMO-%' LIMIT 1`, [orgId]);
+  if (!seeded.rows[0]) {
+    const products = await db.query<{ product_id: number; reorder_point: number }>(`SELECT product_id, reorder_point FROM products WHERE org_id = $1`, [orgId]);
+    for (const pr of products.rows) {
+      // Roz ka use reorder point ke hisaab se (bara reorder point = tez chalne wala product), har 3 din ek install.
+      const perInstall = Math.max(1, Math.round(pr.reorder_point / 6));
+      let total = 0;
+      for (let day = 57; day >= 3; day -= 3) {
+        total += perInstall;
+        await db.query(
+          `INSERT INTO stock_movements (org_id, product_id, qty_delta, reason, ref, at) VALUES ($1, $2, $3, 'installation', $4, now() - make_interval(days => $5))`,
+          [orgId, pr.product_id, -perInstall, `DEMO-${day}`, day],
+        );
+      }
+      await db.query(`INSERT INTO stock_movements (org_id, product_id, qty_delta, reason, at) VALUES ($1, $2, $3, 'opening', now() - interval '60 days')`, [orgId, pr.product_id, total]);
+    }
+    console.log("✓ Added 60 days of demo installation history (for the stock forecast).");
+  }
   await db.query("COMMIT");
   console.log(`✓ Seeded ${p.departments.length} departments, ${p.vendors.length} vendors, ${p.products.length} products (with opening stock), ${p.technicians.length} technicians.`);
 } catch (err) {

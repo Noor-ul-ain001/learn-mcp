@@ -52,7 +52,7 @@ function page(title: string, body: string, script: string): Response {
 export function signInPage(): Response {
   return page(
     "Sign in · Noor's MCP server",
-    `<h1>Noor's MCP server</h1><p class="sub" id="sub">Sign in to connect your notes.</p>
+    `<h1>SupplyLoop</h1><p class="sub" id="sub">Sign in to connect SupplyLoop to your AI assistant.</p>
      <form id="f">
        <div id="nameRow" hidden><label for="name">Your name</label><input id="name" autocomplete="name"></div>
        <label for="email">Email</label><input id="email" type="email" required autocomplete="email">
@@ -66,7 +66,7 @@ export function signInPage(): Response {
     const $=id=>document.getElementById(id);
     function render(){
       $("nameRow").hidden=!signUp; $("go").textContent=signUp?"Create account":"Sign in";
-      $("sub").textContent=signUp?"Create an account. You'll get your own company as its admin.":"Sign in to connect your notes.";
+      $("sub").textContent=signUp?"Create an account. You'll get your own company as its manager.":"Sign in to connect SupplyLoop to your AI assistant.";
       $("toggle").textContent=signUp?"Already have an account? Sign in":"New here? Create an account";
       $("password").autocomplete=signUp?"new-password":"current-password";
     }
@@ -95,7 +95,7 @@ export function consentPage(): Response {
   return page(
     "Allow access · Noor's MCP server",
     `<h1>Allow access?</h1>
-     <p class="sub"><strong id="client">An app</strong> wants to use your notes on Noor's MCP server.</p>
+     <p class="sub"><strong id="client">An app</strong> wants to use your company's SupplyLoop data (purchases, shipments, stock and jobs).</p>
      <div class="scopes" id="scopes"></div>
      <p class="sub">After you choose, you'll go back to <strong id="dest">the app</strong>. Only allow apps you added yourself.</p>
      <button id="allow">Allow</button>

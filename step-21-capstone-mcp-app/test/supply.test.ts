@@ -106,6 +106,45 @@ describe("SupplyLoop: the whole chain", () => {
   });
 });
 
+describe("SupplyLoop: reorder plan, purchase board, vendor scorecard", () => {
+  it("suggests reorders grouped by preferred vendor, and a group becomes one request", async () => {
+    await asOwner((db) => db.query(`UPDATE products SET reorder_point = 50 WHERE org_id = $1 AND sku = 'CBL-6'`, [org]));
+    try {
+      const plan = await tool(staff.token, "suggest_reorders", {});
+      const cables = plan.structuredContent.groups.find((g: { vendor: string }) => g.vendor === "Karachi Cables");
+      const line = cables.lines.find((l: { sku: string }) => l.sku === "CBL-6");
+      expect(line.quantity).toBe(100 - line.available - line.onOrder - line.requested);
+      expect(plan.structuredContent.departments.map((d: { department: string }) => d.department)).toContain("Retail");
+      const raised = await tool(staff.token, "raise_purchase_request", { department: "Retail", vendor: "Karachi Cables", lines: [{ product: "CBL-6", quantity: line.quantity }] });
+      expect(raised.isError).toBeFalsy();
+      // Ab on order mein hai: agli plan mein kam miqdaar (ya bilkul nahi).
+      const again = await tool(staff.token, "suggest_reorders", {});
+      const next = again.structuredContent.groups.flatMap((g: { lines: { sku: string; quantity: number; requested: number }[] }) => g.lines).find((l: { sku: string }) => l.sku === "CBL-6");
+      if (next) {
+        expect(next.requested).toBeGreaterThanOrEqual(line.quantity);
+        expect(next.quantity).toBeLessThan(line.quantity);
+      }
+    } finally {
+      await asOwner((db) => db.query(`UPDATE products SET reorder_point = 5 WHERE org_id = $1 AND sku = 'CBL-6'`, [org]));
+    }
+  }, 60_000);
+
+  it("the purchase board puts each request and order in its stage", async () => {
+    const b = await tool(manager.token, "show_purchase_board", {});
+    const c = b.structuredContent.columns;
+    expect(c.approval.length).toBeGreaterThan(0);
+    expect(c.approval[0]).toMatchObject({ waitingFor: "manager" });
+    expect(c.delivered.some((x: { ref: string }) => x.ref.startsWith("PO-"))).toBe(true); // the chain test's delivered PO
+  });
+
+  it("the vendor scorecard grades on-time delivery", async () => {
+    const v = (await tool(manager.token, "show_vendor_scorecard", {})).structuredContent.vendors;
+    const jinko = v.find((x: { vendor: string }) => x.vendor === "Jinko Distributor");
+    expect(jinko).toMatchObject({ orders: 1, delivered: 1, onTimePct: 100, grade: "A" });
+    expect(v.find((x: { vendor: string }) => x.vendor === "Karachi Cables").grade).toBe("new");
+  });
+});
+
 describe("SupplyLoop: approval Workflow", () => {
   /** Request seedha (tool ke baghair), taake test Workflow ko shuru hone se pehle "modify" kar sake. */
   async function newRequest(qty: number) {

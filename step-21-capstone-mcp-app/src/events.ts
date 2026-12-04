@@ -4,6 +4,7 @@
 //   delivery.received  { poNo, lines }                                receive_shipment
 //   job.completed      { jobNo, area, product, quantity, slaMet }     complete_job
 //   approval.overdue   { requestNo, step, waitingFor, hours }         Workflow ka reminder
+//   stock.low          { date, count, critical, items[] }              roz ka scan (src/alerts.ts, service identity)
 // Koi customer ka phone ya email payload mein nahi.
 //
 // Raasta: tool ya Workflow -> EVENTS queue (tenant envelope ke saath) -> consumer: Neon ki events table (event_id par ek
@@ -90,6 +91,29 @@ export const EVENT_TYPES = [
       type: "object",
       properties: { requestNo: { type: "string" }, step: { type: "integer" }, waitingFor: { type: "string" }, hours: { type: "integer" } },
       required: ["requestNo", "step", "waitingFor", "hours"],
+    },
+  },
+  {
+    name: "stock.low",
+    description:
+      "Fires once a day (08:00 Pakistan) when products are at or below their reorder point, or will run out before their vendor's lead time at the current rate of use. Payload: the date, how many products, how many are critical, and up to 20 items with available, on order, days of cover and expected stock-out date. A good reaction is to plan the purchase with suggest_reorders.",
+    delivery: ["poll", "webhook"],
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    payloadSchema: {
+      type: "object",
+      properties: {
+        date: { type: "string", format: "date" },
+        count: { type: "integer" },
+        critical: { type: "integer" },
+        items: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { sku: { type: "string" }, name: { type: "string" }, available: { type: "integer" }, onOrder: { type: "integer" }, daysOfCover: { type: ["integer", "null"] }, stockoutDate: { type: ["string", "null"] } },
+          },
+        },
+      },
+      required: ["date", "count", "critical", "items"],
     },
   },
 ] as const;

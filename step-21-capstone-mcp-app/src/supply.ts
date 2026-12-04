@@ -34,27 +34,139 @@ async function idByName(db: Client, orgId: string, table: "departments" | "vendo
 
 // ───────────── Catalog aur stock ─────────────
 
-export type StockRow = { sku: string; name: string; category: string; onHand: number; reserved: number; available: number; onOrder: number; reorderPoint: number; unitCost: number; low: boolean };
+export type StockRow = {
+  sku: string;
+  name: string;
+  category: string;
+  onHand: number;
+  reserved: number;
+  available: number;
+  onOrder: number;
+  reorderPoint: number;
+  unitCost: number;
+  low: boolean;
+  /** Forecast: pichhle 90 din (ya product ki umar, kam az kam 7 din) mein roz ki ausat installation. */
+  dailyUsage: number;
+  /** available ÷ dailyUsage, poore din. null = koi use nahi hua (khatam hone ka andaza nahi). */
+  daysOfCover: number | null;
+  /** Aaj + daysOfCover (Pakistan ki tareekh). */
+  stockoutDate: string | null;
+  /** Preferred vendor ka lead time: is se kam din bache hon to aaj mangwaya maal bhi der se pohanchega. */
+  leadTimeDays: number | null;
+  /** critical = lead time se pehle khatam; soon = 14 din ke andar; ok; idle = koi use nahi. */
+  runway: "critical" | "soon" | "ok" | "idle";
+};
 
-/** Stock on hand (movements ka jor), jobs ke liye reserved, aur raaste mein (PO bheja, abhi deliver nahi). */
-export async function stockLevels(ctx: Ctx, opts: { lowOnly?: boolean; category?: string; search?: string } = {}): Promise<StockRow[]> {
+/** Forecast ka window: pichhle itne din ki installations se roz ki ausat. */
+export const USAGE_WINDOW_DAYS = 90;
+
+const DAY_MS = 86_400_000;
+const pkDate = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date(ms));
+
+/** Roz ki ausat se din aur khatam hone ki tareekh, aur woh vendor ke lead time ke muqable mein kitna khatarnak hai. */
+export function forecast(available: number, onOrder: number, dailyUsage: number, leadTimeDays: number | null, now = Date.now()) {
+  if (dailyUsage <= 0) return { daysOfCover: null, stockoutDate: null, runway: "idle" as const };
+  const daysOfCover = Math.max(0, Math.floor(available / dailyUsage));
+  // Jo raaste mein hai woh lead time ke andar aa jayega: critical tabhi jab us ke saath bhi lead time se pehle khatam ho.
+  const coverWithIncoming = Math.floor((available + onOrder) / dailyUsage);
+  const runway = coverWithIncoming < (leadTimeDays ?? 7) ? ("critical" as const) : daysOfCover <= 14 ? ("soon" as const) : ("ok" as const);
+  return { daysOfCover, stockoutDate: pkDate(now + daysOfCover * DAY_MS), runway };
+}
+
+/** Stock on hand (movements ka jor), jobs ke liye reserved, raaste mein (PO bheja, abhi deliver nahi), aur forecast. */
+export async function stockLevels(ctx: Ctx, opts: { lowOnly?: boolean; category?: string; search?: string } = {}, now = Date.now()): Promise<StockRow[]> {
   return forTenant(ctx, async (db) => {
-    const r = await db.query<{ sku: string; name: string; category: string; on_hand: number; reserved: number; on_order: number; reorder_point: number; unit_cost: string }>(
+    const r = await db.query<{ sku: string; name: string; category: string; on_hand: number; reserved: number; on_order: number; reorder_point: number; unit_cost: string; used: number; age_days: number; lead: number | null }>(
       `SELECT s.sku, s.name, s.category, s.on_hand, s.reorder_point, s.unit_cost,
               coalesce((SELECT sum(j.quantity) FROM jobs j WHERE j.org_id = s.org_id AND j.product_id = s.product_id AND j.status IN ('open', 'scheduled')), 0)::int AS reserved,
               coalesce((SELECT sum(l.quantity) FROM request_lines l
                           JOIN purchase_orders po ON po.org_id = l.org_id AND po.request_id = l.request_id AND po.status = 'sent'
-                         WHERE l.org_id = s.org_id AND l.product_id = s.product_id), 0)::int AS on_order
+                         WHERE l.org_id = s.org_id AND l.product_id = s.product_id), 0)::int AS on_order,
+              coalesce((SELECT -sum(m.qty_delta) FROM stock_movements m
+                         WHERE m.org_id = s.org_id AND m.product_id = s.product_id AND m.reason = 'installation'
+                           AND m.at > now() - make_interval(days => $4)), 0)::int AS used,
+              coalesce((SELECT extract(epoch FROM now() - min(m.at)) / 86400 FROM stock_movements m WHERE m.org_id = s.org_id AND m.product_id = s.product_id), 0)::float8 AS age_days,
+              (SELECT v.lead_time_days FROM products p JOIN vendors v ON v.org_id = p.org_id AND v.vendor_id = p.preferred_vendor_id
+                WHERE p.org_id = s.org_id AND p.product_id = s.product_id) AS lead
          FROM stock_levels s
         WHERE s.org_id = $1 AND ($2::text IS NULL OR s.category = $2) AND ($3::text IS NULL OR s.name ILIKE '%' || $3 || '%' OR s.sku ILIKE '%' || $3 || '%')
         ORDER BY s.category, s.name LIMIT 200`,
-      [ctx.orgId, opts.category ?? null, opts.search ?? null],
+      [ctx.orgId, opts.category ?? null, opts.search ?? null, USAGE_WINDOW_DAYS],
     );
-    const rows = r.rows.map((x) => {
+    const rows = r.rows.map((x): StockRow => {
       const available = x.on_hand - x.reserved;
-      return { sku: x.sku, name: x.name, category: x.category, onHand: x.on_hand, reserved: x.reserved, available, onOrder: x.on_order, reorderPoint: x.reorder_point, unitCost: money(x.unit_cost), low: available + x.on_order <= x.reorder_point };
+      // Naya product: 90 din ki jagah us ki umar se taqseem (warna use kam dikhta), lekin kam az kam 7 din (ek din ka shor na bane).
+      const window = Math.min(USAGE_WINDOW_DAYS, Math.max(7, x.age_days));
+      const dailyUsage = Math.round((x.used / window) * 100) / 100;
+      return {
+        sku: x.sku,
+        name: x.name,
+        category: x.category,
+        onHand: x.on_hand,
+        reserved: x.reserved,
+        available,
+        onOrder: x.on_order,
+        reorderPoint: x.reorder_point,
+        unitCost: money(x.unit_cost),
+        low: available + x.on_order <= x.reorder_point,
+        dailyUsage,
+        leadTimeDays: x.lead,
+        ...forecast(available, x.on_order, dailyUsage, x.lead, now),
+      };
     });
     return opts.lowOnly ? rows.filter((x) => x.low) : rows;
+  });
+}
+
+// ───────────── Stock counts aur write-offs ─────────────
+
+export type Adjustment = { sku: string; product: string; kind: "count" | "write_off"; before: number; after: number; delta: number; reserved: number };
+
+/**
+ * Stock ko haqeeqat ke mutabiq: count = gina hua on-hand (farq ek movement), write_off = itna maal kam (toota, chori).
+ * Movements sirf likhe jaate hain, is liye har tabdeeli kis ne aur kyun ke saath tareekh mein rehti hai.
+ * Isi product ke jobs/adjustments ek ke baad ek (advisory lock), taake ginti ke beech koi aur stock na badle.
+ */
+export async function adjustStock(ctx: TenantContext, input: { product: string; kind: "count" | "write_off"; quantity: number; note: string }): Promise<Adjustment> {
+  return forTenant(ctx, async (db) => {
+    const productId = await idByName(db, ctx.orgId, "products", "product_id", input.product);
+    await db.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [`${ctx.orgId}:stock:${productId}`]);
+    const a = await db.query<{ sku: string; name: string; on_hand: number; reserved: number }>(
+      `SELECT s.sku, s.name, s.on_hand,
+              coalesce((SELECT sum(quantity) FROM jobs WHERE org_id = $1 AND product_id = $2 AND status IN ('open', 'scheduled')), 0)::int AS reserved
+         FROM stock_levels s WHERE s.org_id = $1 AND s.product_id = $2`,
+      [ctx.orgId, productId],
+    );
+    const { sku, name, on_hand: before, reserved } = a.rows[0];
+    const delta = input.kind === "count" ? input.quantity - before : -input.quantity;
+    if (delta === 0) throw new SupplyError(`The count matches: ${name} already shows ${before} on hand. Nothing was changed.`);
+    if (before + delta < 0) throw new SupplyError(`Can't write off ${input.quantity} × ${name}: only ${before} on hand. Use kind "count" with the number you counted instead.`);
+    await db.query(
+      `INSERT INTO stock_movements (org_id, product_id, qty_delta, reason, recorded_by, note) VALUES ($1, $2, $3, $4, $5, $6)`,
+      [ctx.orgId, productId, delta, input.kind, ctx.userId, input.note],
+    );
+    return { sku, product: name, kind: input.kind, before, after: before + delta, delta, reserved };
+  });
+}
+
+export type Movement = { at: string; reason: string; delta: number; ref: string | null; note: string | null; byYou: boolean };
+
+/** Ek product ki stock history, naye pehle: delivery, installation, count, write-off. note untrusted text hai. */
+export async function stockHistory(ctx: TenantContext, product: string, limit: number) {
+  return forTenant(ctx, async (db) => {
+    const productId = await idByName(db, ctx.orgId, "products", "product_id", product);
+    const p = await db.query<{ sku: string; name: string; on_hand: number }>(`SELECT sku, name, on_hand FROM stock_levels WHERE org_id = $1 AND product_id = $2`, [ctx.orgId, productId]);
+    const m = await db.query<{ at: Date; reason: string; qty_delta: number; ref: string | null; note: string | null; recorded_by: string | null }>(
+      `SELECT at, reason, qty_delta, ref, note, recorded_by FROM stock_movements WHERE org_id = $1 AND product_id = $2 ORDER BY at DESC, movement_id DESC LIMIT $3`,
+      [ctx.orgId, productId, limit],
+    );
+    return {
+      sku: p.rows[0].sku,
+      product: p.rows[0].name,
+      onHand: p.rows[0].on_hand,
+      // Doosre users ke ids model ko nahi dikhate: sirf "aap ne" ya nahi.
+      movements: m.rows.map((x): Movement => ({ at: iso(x.at)!, reason: x.reason, delta: x.qty_delta, ref: x.ref, note: x.note, byYou: x.recorded_by === ctx.userId })),
+    };
   });
 }
 
@@ -632,6 +744,362 @@ export async function supplyDashboard(ctx: Ctx, now = Date.now()) {
         urgent: js.filter((j) => j.slaRisk === "at_risk" || j.slaRisk === "breached").slice(0, 5),
       },
       lowStock: stock.filter((s) => s.low).slice(0, 8),
+      // Forecast: jo sab se pehle khatam honge (roz ke use se), chahe abhi reorder point se upar hon.
+      runningOut: stock
+        .filter((s) => s.runway === "critical" || s.runway === "soon")
+        .sort((a, b) => (a.daysOfCover ?? 0) - (b.daysOfCover ?? 0))
+        .slice(0, 5)
+        .map((s) => ({ sku: s.sku, name: s.name, daysOfCover: s.daysOfCover, stockoutDate: s.stockoutDate, runway: s.runway, leadTimeDays: s.leadTimeDays })),
     };
   });
+}
+
+// ───────────── Smarter reordering ─────────────
+
+export type ReorderGroup = {
+  vendor: string | null;
+  leadTimeDays: number | null;
+  lines: {
+    sku: string;
+    name: string;
+    available: number;
+    onOrder: number;
+    requested: number;
+    reorderPoint: number;
+    /** Kitna hona chahiye: reorder point × 2, ya (lead time + 30 din) ka forecast use, jo bara ho. */
+    target: number;
+    quantity: number;
+    unitCost: number;
+    amount: number;
+    dailyUsage: number;
+    daysOfCover: number | null;
+    stockoutDate: string | null;
+    runway: StockRow["runway"];
+    /** Kyun list mein: reorder point se neeche, ya forecast ke mutabiq lead time se pehle khatam. */
+    why: "below_reorder_point" | "forecast";
+  }[];
+  total: number;
+};
+
+/**
+ * Mangwane ki tajweez. List mein do qism ke products: reorder point par ya neeche, ya forecast ke mutabiq jo vendor ke
+ * lead time se pehle khatam honge (roz ka use × din). Miqdaar = target − available − on order − requested (kam az kam 1),
+ * target = max(reorder point × 2, roz ka use × (lead time + 30 din)). Products preferred vendor ke hisaab se groups mein,
+ * taake har group ek purchase request ban sake. Sirf tajweez: kuch nahi banta.
+ */
+export async function suggestReorders(ctx: Ctx) {
+  const stock = await stockLevels(ctx);
+  return forTenant(ctx, async (db) => {
+    // Jo maal request ho chuka hai magar abhi PO nahi bana (pending, ya approved bina PO), woh bhi ginti mein:
+    // warna har nayi plan wahi miqdaar dobara mangwane ko kehti (double order).
+    const q = await db.query<{ sku: string; requested: number }>(
+      `SELECT p.sku, sum(l.quantity)::int AS requested
+         FROM request_lines l
+         JOIN purchase_requests r ON r.org_id = l.org_id AND r.request_id = l.request_id
+         JOIN products p ON p.org_id = l.org_id AND p.product_id = l.product_id
+        WHERE l.org_id = $1 AND r.status IN ('pending', 'approved')
+          AND NOT EXISTS (SELECT 1 FROM purchase_orders po WHERE po.org_id = l.org_id AND po.request_id = l.request_id)
+        GROUP BY p.sku`,
+      [ctx.orgId],
+    );
+    const requestedOf = new Map(q.rows.map((r) => [r.sku, r.requested]));
+    const low = stock
+      .map((r) => ({ ...r, requested: requestedOf.get(r.sku) ?? 0 }))
+      .filter((r) => {
+        if (r.available + r.onOrder + r.requested <= r.reorderPoint) return true;
+        // Forecast: jo request ho chuka woh bhi aa raha hai; us ke saath bhi lead time se pehle khatam ho to list mein.
+        return r.dailyUsage > 0 && (r.available + r.onOrder + r.requested) / r.dailyUsage < (r.leadTimeDays ?? 7);
+      });
+    const v = await db.query<{ sku: string; vendor: string | null; lead: number | null }>(
+      `SELECT p.sku, v.name AS vendor, v.lead_time_days AS lead FROM products p
+         LEFT JOIN vendors v ON v.org_id = p.org_id AND v.vendor_id = p.preferred_vendor_id WHERE p.org_id = $1`,
+      [ctx.orgId],
+    );
+    const vendorOf = new Map(v.rows.map((r) => [r.sku, r]));
+    const groups = new Map<string, ReorderGroup>();
+    for (const r of low) {
+      const pv = vendorOf.get(r.sku);
+      const key = pv?.vendor ?? "";
+      const target = Math.max(r.reorderPoint * 2, Math.ceil(r.dailyUsage * ((r.leadTimeDays ?? 7) + 30)));
+      const quantity = Math.max(1, target - r.available - r.onOrder - r.requested);
+      const why = r.available + r.onOrder + r.requested <= r.reorderPoint ? ("below_reorder_point" as const) : ("forecast" as const);
+      const g = groups.get(key) ?? { vendor: pv?.vendor ?? null, leadTimeDays: pv?.lead ?? null, lines: [], total: 0 };
+      g.lines.push({ sku: r.sku, name: r.name, available: r.available, onOrder: r.onOrder, requested: r.requested, reorderPoint: r.reorderPoint, target, quantity, dailyUsage: r.dailyUsage, daysOfCover: r.daysOfCover, stockoutDate: r.stockoutDate, runway: r.runway, why, unitCost: r.unitCost, amount: money(quantity * r.unitCost) });
+      g.total = money(g.total + quantity * r.unitCost);
+      groups.set(key, g);
+    }
+    // Har group mein jo sab se pehle khatam hoga woh upar (forecast na ho to aakhir mein).
+    for (const g of groups.values()) g.lines.sort((x, y) => (x.daysOfCover ?? Infinity) - (y.daysOfCover ?? Infinity));
+    // Pehle woh vendors jin ka lead time zyada (unhe pehle mangwana chahiye), phir bina vendor wale.
+    const list = [...groups.values()].sort((a, b) => (a.vendor === null ? 1 : b.vendor === null ? -1 : (b.leadTimeDays ?? 0) - (a.leadTimeDays ?? 0)));
+    return { groups: list, departments: await budgets(db, ctx.orgId), total: money(list.reduce((s, g) => s + g.total, 0)) };
+  });
+}
+
+// ───────────── Purchase-order board ─────────────
+
+export type BoardCard = { ref: string; requestNo: string; vendor: string; department: string; total: number; status: string; waitingFor: string | null; eta: string | null; daysLate: number; since: string };
+type BoardRow = {
+  request_no: string;
+  po_no: string | null;
+  vendor: string;
+  department: string;
+  total: string;
+  req_status: string;
+  waiting_for: string | null;
+  ship_status: string | null;
+  eta: string | null;
+  days_late: number | null;
+  since: Date;
+};
+
+/** Har request aur PO ek card, apne stage ke column mein: approval → ordered → on the way → delayed → delivered (30 din). */
+export async function purchaseBoard(ctx: Ctx) {
+  return forTenant(ctx, async (db) => {
+    const r = await db.query<BoardRow>(
+      `SELECT pr.request_no, po.po_no, v.name AS vendor, d.name AS department, pr.status AS req_status,
+              (SELECT sum(l.quantity * l.unit_cost) FROM request_lines l WHERE l.org_id = pr.org_id AND l.request_id = pr.request_id) AS total,
+              (SELECT a.approver_role FROM approvals a WHERE a.org_id = pr.org_id AND a.request_id = pr.request_id AND a.status = 'waiting') AS waiting_for,
+              s.status AS ship_status, to_char(s.eta, 'YYYY-MM-DD') AS eta,
+              CASE WHEN s.status <> 'delivered' THEN greatest(0, (now() AT TIME ZONE 'Asia/Karachi')::date - s.eta) END AS days_late,
+              coalesce((SELECT max(u.at) FROM shipment_updates u WHERE u.org_id = s.org_id AND u.shipment_id = s.shipment_id), po.ordered_at, pr.created_at) AS since
+         FROM purchase_requests pr
+         JOIN vendors v ON v.org_id = pr.org_id AND v.vendor_id = pr.vendor_id
+         JOIN departments d ON d.org_id = pr.org_id AND d.department_id = pr.department_id
+         LEFT JOIN purchase_orders po ON po.org_id = pr.org_id AND po.request_id = pr.request_id
+         LEFT JOIN shipments s ON s.org_id = po.org_id AND s.po_id = po.po_id
+        WHERE pr.org_id = $1 AND (pr.status IN ('pending', 'approved') OR pr.decided_at > now() - interval '30 days')
+        ORDER BY since DESC LIMIT 120`,
+      [ctx.orgId],
+    );
+    const columns: Record<"approval" | "ordered" | "on_the_way" | "delayed" | "delivered" | "closed", BoardCard[]> = {
+      approval: [],
+      ordered: [],
+      on_the_way: [],
+      delayed: [],
+      delivered: [],
+      closed: [],
+    };
+    for (const x of r.rows) {
+      const card: BoardCard = {
+        ref: x.po_no ?? x.request_no,
+        requestNo: x.request_no,
+        vendor: x.vendor,
+        department: x.department,
+        total: money(x.total),
+        status: x.ship_status ?? x.req_status,
+        waitingFor: x.waiting_for,
+        eta: x.eta,
+        daysLate: x.days_late ?? 0,
+        since: iso(x.since)!,
+      };
+      if (x.req_status === "pending") columns.approval.push(card);
+      else if (x.req_status !== "approved") columns.closed.push(card); // rejected, expired, refused
+      else if (x.ship_status === "delivered") columns.delivered.push(card);
+      else if (x.ship_status === "delayed" || (x.days_late ?? 0) > 0) columns.delayed.push(card);
+      else if (x.ship_status === "in_transit" || x.ship_status === "customs") columns.on_the_way.push(card);
+      else columns.ordered.push(card);
+    }
+    const sum = (c: BoardCard[]) => money(c.reduce((s, x) => s + x.total, 0));
+    return { columns, totals: { approval: sum(columns.approval), inFlight: sum([...columns.ordered, ...columns.on_the_way, ...columns.delayed]) } };
+  });
+}
+
+// ───────────── Vendor scorecard ─────────────
+
+export type VendorScore = {
+  vendor: string;
+  country: string;
+  leadTimeDays: number;
+  orders: number;
+  spend: number;
+  delivered: number;
+  onTime: number;
+  onTimePct: number | null;
+  avgDaysLate: number | null;
+  open: number;
+  lateNow: number;
+  rejected: number;
+  notes: string | null;
+  grade: "A" | "B" | "C" | "new";
+};
+type ScoreRow = {
+  vendor: string;
+  country: string;
+  lead: number;
+  notes: string | null;
+  orders: number;
+  spend: string | null;
+  delivered: number;
+  on_time: number;
+  avg_late: string | null;
+  open: number;
+  late_now: number;
+  rejected: number;
+};
+
+/**
+ * Pichhle 180 din: har vendor ke POs, kharch, waqt par delivery (delivered ki tareekh ≤ ETA, Pakistan ka din), late
+ * deliveries ki average deri, abhi khule aur abhi late POs. Grade: A ≥ 90% waqt par, B ≥ 70%, C us se kam, "new" jab
+ * abhi koi delivery nahi.
+ */
+export async function vendorScorecard(ctx: Ctx): Promise<VendorScore[]> {
+  return forTenant(ctx, async (db) => {
+    const r = await db.query<ScoreRow>(
+      `WITH po AS (
+         SELECT pr.vendor_id, po.po_id, s.status, s.eta,
+                (SELECT sum(l.quantity * l.unit_cost) FROM request_lines l WHERE l.org_id = pr.org_id AND l.request_id = pr.request_id) AS total,
+                (SELECT (max(u.at) AT TIME ZONE 'Asia/Karachi')::date FROM shipment_updates u
+                  WHERE u.org_id = s.org_id AND u.shipment_id = s.shipment_id AND u.status = 'delivered') AS delivered_on
+           FROM purchase_orders po
+           JOIN purchase_requests pr ON pr.org_id = po.org_id AND pr.request_id = po.request_id
+           JOIN shipments s ON s.org_id = po.org_id AND s.po_id = po.po_id
+          WHERE po.org_id = $1 AND po.ordered_at > now() - interval '180 days')
+       SELECT v.name AS vendor, v.country, v.lead_time_days AS lead, v.notes,
+              count(po.po_id)::int AS orders, sum(po.total) AS spend,
+              count(*) FILTER (WHERE po.status = 'delivered')::int AS delivered,
+              count(*) FILTER (WHERE po.status = 'delivered' AND po.delivered_on <= po.eta)::int AS on_time,
+              avg(po.delivered_on - po.eta) FILTER (WHERE po.status = 'delivered' AND po.delivered_on > po.eta) AS avg_late,
+              count(*) FILTER (WHERE po.status IS NOT NULL AND po.status <> 'delivered')::int AS open,
+              count(*) FILTER (WHERE po.status <> 'delivered' AND po.eta < (now() AT TIME ZONE 'Asia/Karachi')::date)::int AS late_now,
+              (SELECT count(*) FROM purchase_requests x
+                WHERE x.org_id = v.org_id AND x.vendor_id = v.vendor_id AND x.status = 'rejected' AND x.created_at > now() - interval '180 days')::int AS rejected
+         FROM vendors v LEFT JOIN po ON po.vendor_id = v.vendor_id
+        WHERE v.org_id = $1
+        GROUP BY v.org_id, v.vendor_id ORDER BY sum(po.total) DESC NULLS LAST, v.name`,
+      [ctx.orgId],
+    );
+    return r.rows.map((x) => {
+      const onTimePct = x.delivered ? Math.round((x.on_time / x.delivered) * 100) : null;
+      return {
+        vendor: x.vendor,
+        country: x.country,
+        leadTimeDays: x.lead,
+        orders: x.orders,
+        spend: money(x.spend),
+        delivered: x.delivered,
+        onTime: x.on_time,
+        onTimePct,
+        avgDaysLate: x.avg_late === null ? null : Math.round(Number(x.avg_late) * 10) / 10,
+        open: x.open,
+        lateNow: x.late_now,
+        rejected: x.rejected,
+        notes: x.notes,
+        grade: onTimePct === null ? ("new" as const) : onTimePct >= 90 ? ("A" as const) : onTimePct >= 70 ? ("B" as const) : ("C" as const),
+      };
+    });
+  });
+}
+
+// ───────────── Spend analytics ─────────────
+
+export type SpendAnalytics = {
+  months: number;
+  from: string;
+  to: string;
+  total: number;
+  /** Pichhle utne hi mahinon ke muqable mein % badlav; pehle ka data na ho to null. */
+  previousTotal: number;
+  deltaPct: number | null;
+  byMonth: { month: string; label: string; spend: number; budget: number }[];
+  byVendor: { vendor: string; spend: number; orders: number; share: number }[];
+  byDepartment: { department: string; spend: number; budget: number; usedPct: number }[];
+  topProducts: { sku: string; name: string; quantity: number; spend: number }[];
+  /** Is mahine ki raftar se mahine ke aakhir tak kharch (budget ke muqable). */
+  thisMonth: { spent: number; budget: number; projected: number; dayOfMonth: number; daysInMonth: number };
+};
+
+/**
+ * Kharch kahan ja raha hai: purchase orders (cancelled ke ilawa) ki raqam, PO ke din (Pakistan ka mahina) ke hisaab se,
+ * mahine-war budget ke saath, vendor aur department ke hisaab se, sab se zyada khareeday gaye products, aur is mahine ki
+ * raftar se mahine ke aakhir ka andaza. Sab ek transaction mein, sirf caller ki company (RLS + org_id).
+ */
+export async function spendAnalytics(ctx: Ctx, months: number, now = Date.now()): Promise<SpendAnalytics> {
+  return forTenant(ctx, async (db) => {
+    // Period: is mahine samet pichhle `months` mahine (Pakistan ke mahine).
+    const bounds = await db.query<{ from_m: string; to_m: string; prev_m: string }>(
+      `SELECT to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Karachi') - make_interval(months => $1 - 1), 'YYYY-MM-DD') AS from_m,
+              to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Karachi') + interval '1 month', 'YYYY-MM-DD') AS to_m,
+              to_char(date_trunc('month', now() AT TIME ZONE 'Asia/Karachi') - make_interval(months => 2 * $1 - 1), 'YYYY-MM-DD') AS prev_m`,
+      [months],
+    );
+    const { from_m: from, to_m: to, prev_m: prev } = bounds.rows[0];
+    // Har PO line, Pakistan ke mahine ke saath. Ek CTE, chaar jor.
+    const LINES = `WITH lines AS (
+        SELECT to_char(po.ordered_at AT TIME ZONE 'Asia/Karachi', 'YYYY-MM') AS month, (po.ordered_at AT TIME ZONE 'Asia/Karachi')::date AS day,
+               po.po_id, v.name AS vendor, d.name AS department, p.sku, p.name AS product, l.quantity, l.quantity * l.unit_cost AS amount
+          FROM purchase_orders po
+          JOIN purchase_requests pr ON pr.org_id = po.org_id AND pr.request_id = po.request_id
+          JOIN request_lines l ON l.org_id = po.org_id AND l.request_id = po.request_id
+          JOIN vendors v ON v.org_id = pr.org_id AND v.vendor_id = pr.vendor_id
+          JOIN departments d ON d.org_id = pr.org_id AND d.department_id = pr.department_id
+          JOIN products p ON p.org_id = l.org_id AND p.product_id = l.product_id
+         WHERE po.org_id = $1 AND po.status <> 'cancelled'
+           AND (po.ordered_at AT TIME ZONE 'Asia/Karachi')::date >= $2::date AND (po.ordered_at AT TIME ZONE 'Asia/Karachi')::date < $3::date)`;
+    const byMonth = await db.query<{ month: string; spend: string }>(`${LINES} SELECT month, sum(amount) AS spend FROM lines GROUP BY month`, [ctx.orgId, from, to]);
+    const byVendor = await db.query<{ vendor: string; spend: string; orders: number }>(
+      `${LINES} SELECT vendor, sum(amount) AS spend, count(DISTINCT po_id)::int AS orders FROM lines GROUP BY vendor ORDER BY sum(amount) DESC LIMIT 8`,
+      [ctx.orgId, from, to],
+    );
+    const byDept = await db.query<{ department: string; spend: string; budget: string }>(
+      `${LINES} SELECT d.name AS department, coalesce((SELECT sum(amount) FROM lines WHERE lines.department = d.name), 0) AS spend, d.monthly_budget AS budget
+         FROM departments d WHERE d.org_id = $1 ORDER BY 2 DESC`,
+      [ctx.orgId, from, to],
+    );
+    const top = await db.query<{ sku: string; name: string; quantity: number; spend: string }>(
+      `${LINES} SELECT sku, product AS name, sum(quantity)::int AS quantity, sum(amount) AS spend FROM lines GROUP BY sku, product ORDER BY sum(amount) DESC LIMIT 5`,
+      [ctx.orgId, from, to],
+    );
+    const prevTotal = await db.query<{ spend: string }>(`${LINES} SELECT coalesce(sum(amount), 0) AS spend FROM lines`, [ctx.orgId, prev, from]);
+    const monthlyBudget = money(byDept.rows.reduce((s, d) => s + Number(d.budget), 0));
+
+    // Har mahina dikhao, khaali bhi (chart mein khaali mahina 0 ho, gayab nahi).
+    const series: SpendAnalytics["byMonth"] = [];
+    const start = new Date(`${from}T00:00:00Z`);
+    for (let i = 0; i < months; i++) {
+      const d = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + i, 1));
+      const month = d.toISOString().slice(0, 7);
+      const label = new Intl.DateTimeFormat("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" }).format(d);
+      series.push({ month, label, spend: money(byMonth.rows.find((r) => r.month === month)?.spend), budget: monthlyBudget });
+    }
+    const total = money(series.reduce((s, m) => s + m.spend, 0));
+    const previousTotal = money(prevTotal.rows[0].spend);
+
+    // Is mahine ki raftar: ab tak ka kharch ÷ guzre din × mahine ke din.
+    const today = new Date(new Date(now).toLocaleString("en-US", { timeZone: "Asia/Karachi" }));
+    const dayOfMonth = today.getDate();
+    const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+    const spentNow = series[series.length - 1]?.spend ?? 0;
+    const totalVendors = byVendor.rows.reduce((s, v) => s + Number(v.spend), 0);
+
+    return {
+      months,
+      from,
+      to,
+      total,
+      previousTotal,
+      deltaPct: previousTotal > 0 ? Math.round(((total - previousTotal) / previousTotal) * 100) : null,
+      byMonth: series,
+      byVendor: byVendor.rows.map((v) => ({ vendor: v.vendor, spend: money(v.spend), orders: v.orders, share: totalVendors ? Math.round((Number(v.spend) / totalVendors) * 100) : 0 })),
+      byDepartment: byDept.rows.map((d) => {
+        const budget = money(Number(d.budget) * months);
+        return { department: d.department, spend: money(d.spend), budget, usedPct: budget ? Math.round((Number(d.spend) / budget) * 100) : 0 };
+      }),
+      topProducts: top.rows.map((t) => ({ sku: t.sku, name: t.name, quantity: t.quantity, spend: money(t.spend) })),
+      thisMonth: { spent: spentNow, budget: monthlyBudget, projected: money((spentNow / Math.max(1, dayOfMonth)) * daysInMonth), dayOfMonth, daysInMonth },
+    };
+  });
+}
+
+// ───────────── Roz ka low-stock scan (service identity) ─────────────
+
+export type LowStockItem = { sku: string; name: string; available: number; onOrder: number; reorderPoint: number; daysOfCover: number | null; stockoutDate: string | null; runway: StockRow["runway"] };
+
+/** Ek company ke woh products jo reorder point par/neeche hain, ya forecast mein lead time se pehle khatam honge. */
+export async function lowStockFor(tenant: Tenant, now = Date.now()): Promise<LowStockItem[]> {
+  const rows = await stockLevels(tenant, {}, now);
+  return rows
+    .filter((r) => r.low || r.runway === "critical")
+    .sort((a, b) => (a.daysOfCover ?? Infinity) - (b.daysOfCover ?? Infinity) || a.available - b.available)
+    .map((r) => ({ sku: r.sku, name: r.name, available: r.available, onOrder: r.onOrder, reorderPoint: r.reorderPoint, daysOfCover: r.daysOfCover, stockoutDate: r.stockoutDate, runway: r.runway }));
 }

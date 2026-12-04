@@ -1,55 +1,147 @@
-/* SupplyLoop ka roop: "operations console". Har stage ka apna rang (Buy indigo, Ship teal, Stock amber, Install pink),
-   numbers tabular, status pills, aur har widget 500px ke andar (directory ki inline hadd). Rang host theme ke upar. */
+/* SupplyLoop "ledger" roop: compact aur spreadsheet jaisa. Har panel ek sheet (filled header bar, cell rules), stage
+   ka rang sheet ke baen kinare par (Buy indigo, Ship teal, Stock amber, Install magenta), status chips chaukor aur
+   gehre rang ke, aur upar ek summary strip (ek hi row, cells mein bata hua). Cards, shadows aur rang ki dhund nahi. */
 :root {
-  --buy: light-dark(#4f46e5, #8b8cf8);
-  --ship: light-dark(#0d9488, #2dd4bf);
-  --stock: light-dark(#d97706, #fbbf24);
-  --install: light-dark(#db2777, #f472b6);
-  --good: var(--color-text-success, light-dark(#047857, #34d399));
-  --bad: var(--color-text-danger, light-dark(#b91c1c, #f87171));
-  --warn: var(--color-text-warning, light-dark(#b45309, #fbbf24));
-  --soft: color-mix(in srgb, var(--text) 6%, transparent);
+
+  --soft: var(--sheet-head);
+  --buy: #4338ca;
+  --ship: #0b7a71;
+  --stock: #b45f00;
+  --install: #b0245f;
+  --good: #0b6b3a;
+  --good-bg: #dcf2e4;
+  --warn: #8a4a00;
+  --warn-bg: #fcebcb;
+  --bad: #a3171a;
+  --bad-bg: #fbe1df;
+  --info: #134e9e;
+  --info-bg: #e0ebfa;
 }
-.sl { display: grid; gap: 10px; container-type: inline-size; max-height: 500px; overflow: auto; }
-.eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+/* Dark: host ka theme (data-theme, useHostStyles lagata hai), warna OS ki setting. light-dark() custom
+   properties mein har browser mein bharose ke qabil nahi tha (dark host mein light rang aate the). */
+:root[data-theme="dark"] {
+  --buy: #a5a8ff;
+  --ship: #4fd1c1;
+  --stock: #f6b24a;
+  --install: #f58bb8;
+  --good: #6ee7a8;
+  --good-bg: rgb(16 185 129 / 0.16);
+  --warn: #fbbf5a;
+  --warn-bg: rgb(245 158 11 / 0.17);
+  --bad: #ff9c94;
+  --bad-bg: rgb(239 68 68 / 0.18);
+  --info: #9dbdff;
+  --info-bg: rgb(59 130 246 / 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --buy: #a5a8ff;
+    --ship: #4fd1c1;
+    --stock: #f6b24a;
+    --install: #f58bb8;
+    --good: #6ee7a8;
+    --good-bg: rgb(16 185 129 / 0.16);
+    --warn: #fbbf5a;
+    --warn-bg: rgb(245 158 11 / 0.17);
+    --bad: #ff9c94;
+    --bad-bg: rgb(239 68 68 / 0.18);
+    --info: #9dbdff;
+    --info-bg: rgb(59 130 246 / 0.18);
+  }
+}
+
+
+.sl { display: grid; gap: 8px; container-type: inline-size; max-height: 500px; overflow: auto; }
+.small { font-size: 12px; }
 .mono { font-variant-numeric: tabular-nums; }
-.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.head h1 { font-size: 20px; letter-spacing: -0.02em; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.panel { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); padding: 12px 14px; min-width: 0; }
-.panel h2 { font-size: 13px; margin: 0 0 8px; font-weight: 600; }
-.stage { border-top: 3px solid var(--accent-c, var(--border)); }
+
+/* Header: title + controls ek line mein. Eyebrow chhota, sentence case (all-caps nahi). */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 2px; }
+.head h1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eyebrow { font-size: 12px; color: var(--ink-2); }
+.title-row { display: flex; gap: 9px; align-items: center; }
+.badge-icon { width: 28px; height: 28px; border-radius: 5px; display: inline-grid; place-items: center; flex: none; color: var(--paper); background: var(--accent-c, var(--accent)); }
+
+/* Sheet: panel ka header bar bhara hua, neeche content. Stage ka rang baen kinare ki 3px patti. */
+.panel { border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); padding: 0 10px 8px; min-width: 0; overflow: hidden; }
+.panel > h2, .panel > .panel-head { margin: 0 -10px 8px; padding: 6px 10px; background: var(--sheet-head); border-bottom: 1px solid var(--rule); font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.panel > .row:first-child { margin-top: 8px; }
+.stage { box-shadow: inset 3px 0 0 var(--accent-c, var(--rule)); }
 .stage.buy { --accent-c: var(--buy); }
 .stage.ship { --accent-c: var(--ship); }
 .stage.stock { --accent-c: var(--stock); }
 .stage.install { --accent-c: var(--install); }
 
-.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--soft); color: var(--muted); white-space: nowrap; }
-.pill.good { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
-.pill.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
-.pill.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
-.pill.info { color: var(--buy); background: color-mix(in srgb, var(--buy) 14%, transparent); }
+/* Grid tables: sheet ki poori chaudai, cell rules, bhara hua sticky header, hover par row. */
+.panel > table { margin: 0 -10px; width: calc(100% + 20px); }
+.panel > table:last-child { margin-bottom: -8px; }
+.panel table th { background: var(--sheet-head); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+.panel table th, .panel table td { border-bottom: 1px solid var(--rule-soft); }
+.panel table th + th, .panel table td + td { border-left: 1px solid var(--rule-soft); }
+.panel table th:first-child, .panel table td:first-child { padding-left: 12px; }
+.panel table tbody tr:last-child td { border-bottom: none; }
+.panel table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, var(--paper)); }
+table.tight td, table.tight th { padding: 4px 8px; font-size: 12.5px; }
+table.tight td strong { font-weight: 600; }
+tr.flash > td { animation: flash 2s ease-out; }
+@keyframes flash { from { background: var(--warn-bg); } to { background: transparent; } }
 
-.big { font-size: 26px; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.spacer { flex: 1; }
-.small { font-size: 12px; }
-.meter { height: 8px; border-radius: 6px; background: var(--soft); overflow: hidden; display: flex; }
+/* Status chips: chaukor, gehra text, halki bhari zameen aur patla kinara. */
+.pill { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; line-height: 16px; padding: 1px 6px; border-radius: 3px; background: var(--sheet-head); color: var(--ink-2); border: 1px solid var(--rule); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pill.good { color: var(--good); background: var(--good-bg); border-color: color-mix(in srgb, var(--good) 30%, transparent); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
+.pill.info { color: var(--info); background: var(--info-bg); border-color: color-mix(in srgb, var(--info) 30%, transparent); }
+.runway { gap: 3px; }
+
+.big { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.meter { height: 6px; border-radius: 1px; background: var(--rule-soft); overflow: hidden; display: flex; }
 .meter > span { display: block; height: 100%; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.actions button { font-size: 13px; }
-button.good-btn { background: var(--good); border-color: var(--good); color: light-dark(#fff, #0b1b14); font-weight: 600; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+button.good-btn { background: var(--good); border-color: var(--good); color: var(--paper); font-weight: 600; }
 button.bad-btn { border-color: var(--bad); color: var(--bad); }
+button.chip { min-height: 24px; padding: 1px 8px; font-size: 11.5px; border-radius: 4px; }
+@media (pointer: coarse) { button.chip { min-height: 44px; } }
 .status-line { font-size: 12px; min-height: 16px; }
-table.tight td, table.tight th { padding: 5px 6px; font-size: 13px; }
+.warn-text { color: var(--warn); }
+
+/* Summary strip: ek row, cells rules se bate hue. Har cell ke upar us ki stage ka rang. */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--paper); }
+.kpi-tile { padding: 8px 12px; display: grid; gap: 1px; min-width: 0; border-left: 1px solid var(--rule); }
+.kpi-tile:first-child { border-left: none; }
+.kpi-tile .big { font-size: 20px; }
 
 /* Approval chain: stepper, upar se neeche. */
-.chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.link { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; position: relative; padding-bottom: 10px; }
-.link:not(:last-child)::before { content: ""; position: absolute; left: 12px; top: 24px; bottom: 0; width: 2px; background: var(--border); }
-.dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--soft); color: var(--muted); }
-.link.done .dot, .link.approved .dot { background: var(--good); color: light-dark(#fff, #0b1b14); }
-.link.rejected .dot { background: var(--bad); color: #fff; }
-.link.expired .dot { background: var(--warn); color: #fff; }
-.link.waiting .dot { background: var(--buy); color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--buy) 25%, transparent); }
-.split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+.chain { list-style: none; margin: 0; padding: 0; display: grid; }
+.link { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; position: relative; padding-bottom: 8px; }
+.link:not(:last-child)::before { content: ""; position: absolute; left: 10px; top: 22px; bottom: 0; width: 2px; background: var(--rule); }
+.dot { width: 22px; height: 22px; border-radius: 4px; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--sheet-head); color: var(--ink-2); border: 1px solid var(--rule); }
+.link.done .dot, .link.approved .dot { background: var(--good); border-color: var(--good); color: var(--paper); }
+.link.rejected .dot { background: var(--bad); border-color: var(--bad); color: var(--paper); }
+.link.expired .dot { background: var(--warn); border-color: var(--warn); color: var(--paper); }
+.link.waiting .dot { background: var(--buy); border-color: var(--buy); color: var(--paper); }
+.split { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; }
 @container (max-width: 520px) { .split { grid-template-columns: 1fr; } }
+
+/* Khaali halat, loading skeleton, error. */
+.empty { display: grid; justify-items: center; gap: 3px; padding: 16px 10px; text-align: center; border: 1px dashed var(--rule); border-radius: 6px; }
+.empty-icon { width: 34px; height: 34px; border-radius: 6px; display: grid; place-items: center; background: var(--sheet-head); color: var(--ink-2); }
+.loading { opacity: 0.55; transition: opacity 0.15s; }
+.skeleton-head { display: grid; gap: 6px; }
+.sk { display: block; border-radius: 3px; background: linear-gradient(90deg, var(--rule-soft) 0%, var(--rule) 50%, var(--rule-soft) 100%); background-size: 200% 100%; animation: shimmer 1.2s ease-in-out infinite; }
+.sk-eyebrow { width: 90px; height: 10px; }
+.sk-title { width: 200px; height: 16px; }
+.sk-line { height: 11px; margin: 9px 0; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.error-box { display: flex; gap: 9px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; color: var(--bad); background: var(--bad-bg); border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); }
+.error-box .small { color: var(--ink); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sk, tr.flash > td { animation: none; }
+  .loading { transition: none; }
+}
+/* Sheet bina header bar ke (sirf content): upar bhi thodi jagah. */
+.panel:not(:has(> h2, > .panel-head, > table:first-child)) { padding-top: 8px; }
+/* Button ke andar grid/block layout (strip cells, cards, links): base button ka centring hatao. */
+.col, .runout-item, .kcard, button.linkish { justify-content: start; text-align: left; }
+/* Stage ka rang header bar par bhi, taake baen patti upar se neeche ek jaisi dikhe. */
+.stage > h2, .stage > .panel-head { box-shadow: inset 3px 0 0 var(--accent-c); }

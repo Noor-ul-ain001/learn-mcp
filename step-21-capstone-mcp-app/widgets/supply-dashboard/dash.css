@@ -1,16 +1,21 @@
-/* Loop: chaar stage columns, beech mein teer jaisa jod (chain ka ehsaas). */
-.loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+/* Loop: chaar stages ek summary strip mein (ek row, cells rules se bate), har cell ke upar us stage ka rang. */
+.loop { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--paper); }
 @container (max-width: 560px) { .loop { grid-template-columns: repeat(2, 1fr); } }
-.col { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); border-top-width: 3px; border-top-color: var(--accent-c); position: relative; }
-.col:hover { background: color-mix(in srgb, var(--accent-c) 7%, var(--bg)); }
-.col:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 40%; color: var(--muted); font-size: 14px; z-index: 1; }
-@container (max-width: 560px) { .col::after { display: none; } }
-.pipe { display: flex; gap: 4px; }
-.seg { flex-basis: 0; padding: 6px 8px; border-radius: 8px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: color-mix(in srgb, var(--ship) 16%, var(--bg)); }
-.seg.delayed { background: color-mix(in srgb, var(--bad) 18%, var(--bg)); }
-.seg.ordered { background: var(--soft); }
-.budget { display: grid; gap: 4px; margin-bottom: 8px; }
-.attn { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.attn li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-button.linkish { background: none; border: none; padding: 0; min-height: 44px; font-weight: 600; text-align: left; }
-button.linkish:hover { text-decoration: underline; }
+.col { display: grid; gap: 1px; justify-items: start; align-content: start; text-align: left; padding: 8px 12px 9px; border: none; border-radius: 0; border-left: 1px solid var(--rule); box-shadow: inset 0 3px 0 var(--accent-c); background: var(--paper); min-height: 0; font-weight: 400; }
+.col:first-child { border-left: none; }
+.col:hover:not(:disabled) { background: var(--sheet-head); border-color: var(--rule); }
+.col .eyebrow { display: flex; gap: 5px; align-items: center; color: var(--accent-c); font-weight: 600; }
+.pipe { display: flex; gap: 2px; border-radius: 4px; overflow: hidden; }
+.seg { flex-basis: 0; padding: 5px 8px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--info-bg); color: var(--info); }
+.seg strong { color: var(--ink); }
+.seg.delayed { background: var(--bad-bg); color: var(--bad); }
+.seg.ordered { background: var(--sheet-head); color: var(--ink-2); }
+.budget { display: grid; gap: 3px; margin-bottom: 7px; }
+.attn { list-style: none; margin: 0; padding: 0; display: grid; }
+.attn li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 3px 0; border-bottom: 1px solid var(--rule-soft); }
+.attn li:last-child { border-bottom: none; }
+button.linkish { background: none; border: none; padding: 0; min-height: 26px; font-weight: 600; text-align: left; color: var(--ink); }
+button.linkish:hover:not(:disabled) { background: none; text-decoration: underline; }
+.runout { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0; margin: 0 -10px -8px; border-top: none; }
+.runout-item { display: grid; gap: 3px; justify-items: start; text-align: left; padding: 6px 12px; border: none; border-radius: 0; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); background: var(--paper); font-weight: 400; min-height: 0; }
+.runout-item:hover:not(:disabled) { background: var(--sheet-head); }

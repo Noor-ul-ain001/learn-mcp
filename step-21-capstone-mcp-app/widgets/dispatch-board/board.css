@@ -2,17 +2,17 @@
 .lanes { display: grid; gap: 6px; }
 .lane { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; }
 .who { display: grid; min-width: 0; }
-.track { position: relative; height: 34px; border-radius: 8px; background: var(--soft); }
+.track { position: relative; height: 34px; border-radius: 3px; background: var(--sheet-head); border: 1px solid var(--rule-soft); }
 .lane.axis .track { height: 16px; background: none; }
 .lane.axis i { position: absolute; transform: translateX(-50%); font-size: 10px; font-style: normal; color: var(--muted); }
 .free { position: absolute; left: 8px; top: 8px; }
-.block { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; padding: 2px 6px; font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: light-dark(#fff, #12060c); }
+.block { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; font-weight: 600; padding: 2px 6px; font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--paper); }
 .block.ok, .key.ok { background: var(--install); }
 .block.at_risk, .key.at_risk { background: var(--warn); }
 .block.breached, .key.breached { background: var(--bad); }
 .block.done, .block.met, .block.missed, .key.done { background: color-mix(in srgb, var(--muted) 55%, transparent); }
 .block.hl { outline: 2px solid var(--text); outline-offset: 1px; }
-.key { display: inline-block; width: 12px; height: 8px; border-radius: 3px; margin-left: 6px; }
+.key { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-left: 6px; }
 .queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .queue li { display: flex; gap: 8px; align-items: center; }
 .grow { flex: 1; min-width: 0; font-size: 13px; }
