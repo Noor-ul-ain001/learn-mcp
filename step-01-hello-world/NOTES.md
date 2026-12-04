@@ -2,24 +2,20 @@
 
 **Live MCP URL:** https://learn-mcp-step-01.awaismudasir10.workers.dev/mcp
 
-A minimal, stateless remote MCP server on Cloudflare Workers (Streamable HTTP, MCP spec 2026-07-28), built with Cloudflare's `createMcpHandler` and MCP SDK v2.
+In this step I built my first remote MCP server. It is small and stateless, it runs on Cloudflare Workers over Streamable HTTP and follows the 2026-07-28 MCP spec, and I built it with Cloudflare's `createMcpHandler` and MCP SDK v2.
 
-## Tools
+## My tools
 
 | Tool | Input | What it returns |
 | --- | --- | --- |
-| `greet` | `name` (required string) | `👋 Hello, <name>! Welcome to Noor's MCP server. 🌸` |
-| `get_time` | `timezone` (optional IANA name, default UTC) | The current date and time in that timezone, or a clear error for an invalid timezone |
+| `greet` | `name` (a required string) | `👋 Hello, <name>! Welcome to Noor's MCP server. 🌸` |
+| `get_time` | `timezone` (an optional IANA name, UTC by default) | The current date and time in that timezone, or a clear error if the timezone is not valid |
 
-## Files
+## How the files fit together
 
-- `src/index.ts`: the server. The handler is created once; its factory builds a fresh `McpServer` and registers the tools on every request.
-- `wrangler.jsonc`: Worker name `learn-mcp-step-01`, entry point and compatibility date.
-- `package.json`: dependencies and the `dev`, `test`, `typecheck` and `deploy` scripts.
-- `tsconfig.json`: strict TypeScript, type-check only (Wrangler bundles the code).
-- `vitest.config.ts` and `test/stateless.test.ts`: tests that run inside the Workers runtime.
+My server lives in `src/index.ts`. I create the handler once, and its factory builds a fresh `McpServer` and registers the tools on every request. `wrangler.jsonc` names the Worker `learn-mcp-step-01` and sets the entry point and compatibility date. `package.json` holds the dependencies and my `dev`, `test`, `typecheck` and `deploy` scripts. `tsconfig.json` keeps TypeScript strict and only type checks, because Wrangler does the bundling. Finally, `vitest.config.ts` and `test/stateless.test.ts` run my tests inside the Workers runtime.
 
-## Run, test and deploy
+## How I run, test and deploy it
 
 ```bash
 cd step-01-hello-world
@@ -30,24 +26,24 @@ npm run typecheck
 npm run deploy                   # publishes to *.workers.dev
 ```
 
-Inspect it with the MCP Inspector:
+I also checked it with the MCP Inspector:
 
 ```bash
 npx @modelcontextprotocol/inspector --transport http --server-url https://learn-mcp-step-01.awaismudasir10.workers.dev/mcp
 ```
 
-## Tests
+## What my tests prove
 
 1. `greet` returns the English welcome message.
-2. 20 concurrent `greet` calls with different names each get their own name back, which proves the server keeps no state between requests.
-3. `get_time` with an invalid timezone returns `isError` and a clear message.
+2. When I fire 20 `greet` calls at once with different names, each one gets its own name back. This shows the server keeps no state between requests.
+3. `get_time` with a timezone that does not exist returns `isError` with a clear message.
 
-**Why the server is built inside the factory:** if one `McpServer` were created at module level, every request (and every user) would share the same object, so state from one call could leak into another. Building a new server per request keeps each call isolated, so any copy of the Worker can answer any request.
+## Why I build the server inside the factory
 
-## Screenshots
+If I created one `McpServer` at module level, every request and every user would share that one object, and state from one call could leak into the next. Building a new server for each request keeps every call separate, so any copy of the Worker can answer any request.
 
-- `claude.png`: Claude calling `greet` (and `get_time`)
-- `claude-bad-timezone.png`: Claude getting the clear error for `Mars/Olympus`
-- `chatgpt.png`: ChatGPT calling `greet`
-- `chatgpt-time.png`: ChatGPT calling `get_time`
-- `inspector-connected.png`, `inspector-greet.png`: the MCP Inspector connected and running `greet`
+## My screenshots
+
+`claude.png` shows Claude calling `greet` and `get_time`, and `claude-bad-timezone.png` shows Claude getting the clear error for `Mars/Olympus`. `chatgpt.png` shows ChatGPT calling `greet`, and `chatgpt-time.png` shows it calling `get_time`. `inspector-connected.png` and `inspector-greet.png` show the MCP Inspector connected and running `greet`.
+
+My reflection for this step is in [REFLECTION.md](REFLECTION.md).

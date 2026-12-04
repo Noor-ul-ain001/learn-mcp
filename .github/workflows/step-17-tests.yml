@@ -50,6 +50,8 @@ jobs:
             echo "ENTERPRISE_OWNER_DATABASE_URL=${{ secrets.NEON_ENTERPRISE_OWNER_DATABASE_URL }}"
             echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_TENANT_DB_ENTERPRISE=${{ secrets.NEON_ENTERPRISE_APP_DATABASE_URL }}"
           } > .env
+      - name: Architecture boundaries (ARCHITECTURE.md)
+        run: npm run check:architecture
       - run: npm run typecheck
       - name: Tests, including the cross-tenant suite (tests/tenancy) and the app-layer data matrix
         run: npm test

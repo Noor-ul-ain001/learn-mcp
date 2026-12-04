@@ -14,7 +14,8 @@
     "migrate": "node --env-file=.env scripts/migrate.ts",
     "sql": "node --env-file=.env scripts/sql.ts",
     "seed": "node --env-file=.env scripts/seed.ts",
-    "evals": "node scripts/run-evals.ts"
+    "evals": "node scripts/run-evals.ts",
+    "check:architecture": "bash scripts/check-architecture.sh"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.28",

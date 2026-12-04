@@ -16,7 +16,8 @@
     "embed": "node --env-file=.env scripts/embed.ts",
     "eval:retrieval": "node --env-file-if-exists=.env scripts/eval-retrieval.ts",
     "explain:search": "node --env-file=.env scripts/explain-search.ts",
-    "evals": "node scripts/run-evals.ts"
+    "evals": "node scripts/run-evals.ts",
+    "check:architecture": "bash scripts/check-architecture.sh"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.28",

@@ -19,7 +19,8 @@
     "evals": "node scripts/run-evals.ts",
     "deploy:staging": "npm run build:widgets && wrangler deploy --env staging",
     "deploy:production": "npm run build:widgets && wrangler deploy",
-    "evals:staging": "node scripts/run-evals.ts --url=https://learn-mcp-step-18-staging.awaismudasir10.workers.dev/mcp"
+    "evals:staging": "node scripts/run-evals.ts --url=https://learn-mcp-step-18-staging.awaismudasir10.workers.dev/mcp",
+    "check:architecture": "bash scripts/check-architecture.sh"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.28",

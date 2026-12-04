@@ -18,7 +18,8 @@
     "explain:search": "node --env-file=.env scripts/explain-search.ts",
     "evals": "node scripts/run-evals.ts",
     "stripe:setup": "node --env-file=.dev.vars scripts/stripe-setup.ts",
-    "stripe:webhook": "node --env-file=.dev.vars scripts/stripe-webhook.ts"
+    "stripe:webhook": "node --env-file=.dev.vars scripts/stripe-webhook.ts",
+    "check:architecture": "bash scripts/check-architecture.sh"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.28",

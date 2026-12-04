@@ -53,6 +53,8 @@ jobs:
             echo "OWNER_DATABASE_URL=${{ secrets.SUPPLYLOOP_DEV_OWNER_URL }}"
             echo "CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=${{ secrets.SUPPLYLOOP_DEV_APP_URL }}"
           } > .env
+      - name: Architecture boundaries (ARCHITECTURE.md)
+        run: npm run check:architecture
       - run: npm run typecheck
       - name: Tests, including the cross-tenant suite
         run: npm test
