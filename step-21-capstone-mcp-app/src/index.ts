@@ -1047,7 +1047,15 @@ async function route(request: Request): Promise<Response> {
 export default {
   /** Cron Trigger (wrangler.jsonc "triggers"): roz subah har company ka low-stock scan, service identity se. */
   async scheduled(_controller, _env, ctx) {
-    ctx.waitUntil(scanAllCompanies({ authDb: env.AUTH_DB, events: env.EVENTS }));
+    ctx.waitUntil(
+      scanAllCompanies({
+        authDb: env.AUTH_DB,
+        events: env.EVENTS,
+        // RESEND_API_KEY secret na ho to email skip; event phir bhi jata hai.
+        // (cast: optional secret, isliye wrangler types ise hamesha nahi jaanta)
+        mail: { cache: env.CACHE, apiKey: (env as { RESEND_API_KEY?: string }).RESEND_API_KEY, from: env.ALERT_EMAIL_FROM },
+      }),
+    );
   },
   /** Events queue (aur uski DLQ, jo sirf store karti hai taake poll aur list_recent_events mein mile). */
   async queue(batch) {

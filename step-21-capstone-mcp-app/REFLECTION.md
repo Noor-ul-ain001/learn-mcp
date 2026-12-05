@@ -1,9 +1,7 @@
-# Reflection: Step 21: SupplyLoop (Capstone)
+# Reflection: Step 21: Capstone MCP App
 
-<!-- Memory jogger, from my notes: Scoping the capstone; which extras you chose and which you left out. -->
+**What I learned:** I learned to build a full product, SupplyLoop, from everything in the bootcamp. I chose three extras with a clear reason: a Workflow for approvals, Events for updates and a Durable Object for drafts.
 
-**What I learned:** _(to write in my own words)_
+**What was hard, and how I got past it:** Scoping was hard, because I wanted to add everything. I kept the core simple and wrote down which extras I left out and why. That helped me finish.
 
-**What was hard, and how I got past it:** _(to write in my own words)_
-
-**What I will learn next on my own:** _(to write in my own words)_
+**What I will learn next on my own:** I want to show SupplyLoop to a real client and learn from their feedback.

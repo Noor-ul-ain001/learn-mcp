@@ -6,6 +6,7 @@
 import { env } from "cloudflare:workers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { scanCompany, SERVICE_USER } from "../src/alerts";
+import { lowStockEmail, sendLowStockEmail } from "../src/mail";
 import { forecast } from "../src/supply";
 import { asOwner, confirmedTool, deleteCompanyData, joinCompany, orgOf, seedCompany, signUpAndConnect, tool } from "./helpers";
 
@@ -185,5 +186,30 @@ describe("daily low-stock scan (service identity)", () => {
 
     // Members ko fallback tool se dikhta hai.
     expect((await tool(staff.token, "list_recent_events", { name: "stock.low" })).content[0].text).toMatch(/stock\.low/);
+  }, 60_000);
+
+  it("emails the company's managers once a day (not staff), and still sends the event if email fails", async () => {
+    const sent: { to: string[]; subject: string; html: string }[] = [];
+    const ok = (async (_url: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return new Response("{}", { status: 200 });
+    }) as typeof fetch;
+    const items = [{ sku: "SP-550", name: "Panel <b>", available: 3, daysOfCover: 2, stockoutDate: "2026-12-07" }];
+    const day = `test-${crypto.randomUUID()}`;
+    const deps = { authDb: env.AUTH_DB, cache: env.CACHE, apiKey: "re_test", fetcher: ok };
+
+    expect(await sendLowStockEmail(deps, org, day, items)).toBe("sent");
+    expect(await sendLowStockEmail(deps, org, day, items)).toBe("already_sent"); // cron ka retry
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toContain(manager.email);
+    expect(sent[0].to).not.toContain(staff.email);
+    expect(sent[0].html).toContain("Panel &lt;b&gt;"); // product ka naam escape
+    expect(await sendLowStockEmail({ ...deps, apiKey: undefined }, org, `${day}-b`, items)).toBe("skipped");
+
+    const failing = (async () => new Response("bad", { status: 500 })) as typeof fetch;
+    expect(await sendLowStockEmail({ ...deps, fetcher: failing }, org, `${day}-c`, items)).toBe("failed");
+    // Scan email fail hone par bhi true (event gaya).
+    expect(await scanCompany({ authDb: env.AUTH_DB, events: env.EVENTS, mail: { cache: env.CACHE, apiKey: "re_test", fetcher: failing } }, org)).toBe(true);
+    expect(lowStockEmail("2026-12-05", items).subject).toMatch(/1 product low on stock/);
   }, 60_000);
 });

@@ -13,7 +13,9 @@
   },
   // Widgets (dist/widgets/*/index.html, npm run build:widgets) text ki tarah import hote hain.
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
-  "vars": { "BASE_URL": "https://supplyloop.awaismudasir10.workers.dev" },
+  // ALERT_EMAIL_FROM: low-stock email ka bhejne wala. Apna domain Resend par verify hone tak onboarding@resend.dev.
+  // RESEND_API_KEY secret hai: wrangler secret put RESEND_API_KEY.
+  "vars": { "BASE_URL": "https://supplyloop.awaismudasir10.workers.dev", "ALERT_EMAIL_FROM": "SupplyLoop <onboarding@resend.dev>" },
   // Neon project "supplyloop", branch main, role supplyloop_app (no BYPASSRLS). Query caching OFF: cache company ki
   // setting (app.tenant_id) nahi dekhta, to ek company ka jawab doosri ko de sakta tha.
   "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ec0c7300b1ea417fbb85a079eeb2bd75" }],
@@ -41,7 +43,7 @@
     // Staging: production ke saath kuch share nahi (apna D1, KV, queues, Workflow, Neon branch "staging").
     "staging": {
       "name": "supplyloop-staging",
-      "vars": { "BASE_URL": "https://supplyloop-staging.awaismudasir10.workers.dev" },
+      "vars": { "BASE_URL": "https://supplyloop-staging.awaismudasir10.workers.dev", "ALERT_EMAIL_FROM": "SupplyLoop <onboarding@resend.dev>" },
       "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "0cae020095dd4d228b36d15cb82163a9" }],
       "kv_namespaces": [{ "binding": "CACHE", "id": "2016f9b529b34421954181f6416a3d7f" }],
       "durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },

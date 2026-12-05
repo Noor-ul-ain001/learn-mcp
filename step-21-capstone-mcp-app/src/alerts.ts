@@ -1,6 +1,6 @@
 // Extra: roz ka low-stock scan (Cron Trigger, wrangler.jsonc ka "triggers"). Subah 08:00 Pakistan (03:00 UTC) har
 // company ka stock dekhta hai: jo reorder point par ya neeche hai, ya forecast ke mutabiq vendor ke lead time se pehle
-// khatam hoga. Kuch mila to us company ke liye EK stock.low event (din mein ek, event_id mein tareekh), jo Events
+// khatam hoga. Kuch mila to us company ke liye EK stock.low event, aur managers ko EK email (src/mail.ts) (din mein ek, event_id mein tareekh), jo Events
 // extension se poll/webhook par jata hai aur list_recent_events mein dikhta hai.
 //
 // Is ke peeche koi insaan nahi, is liye yeh apni SERVICE IDENTITY se chalta hai (book lesson 20.14): sirf parhna
@@ -8,6 +8,7 @@
 // saaf ho ke yeh kaam kisi member ne nahi kiya. Har company alag: ek company ka error doosri ko nahi rokta.
 import { audit } from "./security";
 import { emit } from "./events";
+import { sendLowStockEmail, type MailDeps } from "./mail";
 import { lowStockFor } from "./supply";
 import { tenantOfOrg, type TenantContext } from "./tenant";
 
@@ -16,7 +17,9 @@ export const SERVICE_USER = "service:stock-alerts";
 const pkDate = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Karachi" }).format(new Date(ms));
 
 /** Ek company: low items dhoondo, mile to aaj ka stock.low event. true = event bheja. */
-export async function scanCompany(deps: { authDb: D1Database; events: Queue }, orgId: string, now = Date.now()): Promise<boolean> {
+type ScanDeps = { authDb: D1Database; events: Queue; mail?: Omit<MailDeps, "authDb"> };
+
+export async function scanCompany(deps: ScanDeps, orgId: string, now = Date.now()): Promise<boolean> {
   const tenant = await tenantOfOrg(deps.authDb, orgId);
   const day = pkDate(now);
   // Service identity ka context: role "staff" (sab se kam), aur userId koi asli member nahi.
@@ -38,12 +41,14 @@ export async function scanCompany(deps: { authDb: D1Database; events: Queue }, o
       items: items.slice(0, 20).map((i) => ({ sku: i.sku, name: i.name, available: i.available, onOrder: i.onOrder, daysOfCover: i.daysOfCover, stockoutDate: i.stockoutDate })),
     },
   });
-  await audit(ctx, "scheduled", "low_stock_scan", "ok");
+  // Email extra raasta: fail ho to bhi event ja chuka hai, aur audit mein natija likha jata hai.
+  const email = deps.mail ? await sendLowStockEmail({ ...deps.mail, authDb: deps.authDb }, tenant.orgId, day, items) : "skipped";
+  await audit(ctx, "scheduled", "low_stock_scan", email === "failed" ? "error" : "ok");
   return true;
 }
 
 /** Har company (D1 ki organization table). Ek ka error log hota hai, baaqi chalti rehti hain. */
-export async function scanAllCompanies(deps: { authDb: D1Database; events: Queue }, now = Date.now()) {
+export async function scanAllCompanies(deps: ScanDeps, now = Date.now()) {
   const { results } = await deps.authDb.prepare(`SELECT id FROM organization ORDER BY id`).all<{ id: string }>();
   let alerted = 0;
   let failed = 0;
