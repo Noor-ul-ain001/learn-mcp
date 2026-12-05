@@ -2,7 +2,7 @@
 
 **Live MCP URL:** https://learn-mcp-step-08.awaismudasir10.workers.dev/mcp
 
-**Project defence video:** _(I will add the link here after recording it, because milestone 2 ends at this step)_
+**Project defence video:** https://drive.google.com/file/d/159GJDZTNR_Sw38vJUwk9GuuLNEVo6XGO/view
 
 ## How I set it up
 

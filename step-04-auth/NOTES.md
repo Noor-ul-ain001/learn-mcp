@@ -2,7 +2,7 @@
 
 **Live MCP URL:** https://learn-mcp-step-04.awaismudasir10.workers.dev/mcp
 
-**Project defence video:** _(I will add the link here after recording it, because milestone 1 ends at this step)_
+**Project defence video:** https://drive.google.com/file/d/16wXzmewmS_D8kLA_IGH73mPcIkp6o8EB/view
 
 In this step I put my notes server behind OAuth sign in. Every user now belongs to a company (a tenant) with a role, either `member` or `admin`, and each user sees only their own notes.
 
