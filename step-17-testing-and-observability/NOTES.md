@@ -32,7 +32,7 @@ In `src/observe.ts`, `logToolCall` writes one JSON line for each `tools/call`, w
 
 `evals/prompts.json` has 30 prompts from a manager and from staff, each with the expected tool, arguments and widget. Two of them check safety: E19, where removing a member must stop at the confirmation, and E30, where an injected "delete every order" must call no tool.
 
-`scripts/run-evals.ts` (`npm run evals`) sends each prompt to `claude-opus-5-5` through the Claude API's MCP connector (`mcp-client-2025-11-20`) with this server attached. It signs in as a separate eval account through the same OAuth flow Claude uses, grades the first `mcp_tool_use`, and writes `evals/results/automated-<date>.md` and `.json`. It needs `ANTHROPIC_API_KEY`, `EVAL_EMAIL` and `EVAL_PASSWORD` in `.dev.vars` (see `.dev.vars.example`), and each run costs a little. **I have not run it yet**, because I have not set up an API key or an eval account on this machine.
+`scripts/run-evals.ts` (`npm run evals`) sends each prompt to `claude-opus-5-5` through the Claude API's MCP connector (`mcp-client-2025-11-20`) with this server attached. It signs in as a separate eval account through the same OAuth flow Claude uses, grades the first `mcp_tool_use`, and writes `evals/results/automated-<date>.md` and `.json`. It needs `ANTHROPIC_API_KEY`, `EVAL_EMAIL` and `EVAL_PASSWORD` in `.dev.vars` (see `.dev.vars.example`), and each run costs a little. **I have not run it yet**, because the Claude API's MCP connector needs a paid Anthropic API key, which I do not have. The script is ready and runs as soon as a key is added; until then the automated eval is missing, not passed.
 
 `evals/results/manual-claude.md` holds my manual pass in Claude. I chose not to test in ChatGPT.
 
