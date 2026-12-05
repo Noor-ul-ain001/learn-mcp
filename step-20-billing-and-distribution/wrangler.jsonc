@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
   // is liye nodejs_compat flag ki zaroorat nahi.
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-02",
   // Step 17: Workers Logs (har console.log JSON ki tarah, dhoondne ke qabil) aur automatic traces (fetch, D1, KV,
   // Queues, Durable Objects, Workflows). head_sampling_rate 1 = har request; production mein traffic barhe to kam karein.
   "observability": {

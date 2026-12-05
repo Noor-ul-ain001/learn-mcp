@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
   // is liye nodejs_compat flag ki zaroorat nahi.
-  "compatibility_date": "2026-11-27",
+  "compatibility_date": "2026-11-28",
   // Server ka public URL: OAuth issuer aur MCP resource isi se bante hain.
   // Local dev mein .dev.vars ise http://localhost:8787 se badal deta hai.
   "vars": {

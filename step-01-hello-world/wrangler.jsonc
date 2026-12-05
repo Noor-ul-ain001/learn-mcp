@@ -5,5 +5,5 @@
   "main": "src/index.ts",
   // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
   // is liye nodejs_compat flag ki zaroorat nahi.
-  "compatibility_date": "2026-11-27"
+  "compatibility_date": "2026-11-28"
 }

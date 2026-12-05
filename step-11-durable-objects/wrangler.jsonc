@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   // Aaj ki date. 2026-08-04 ke baad Node.js compatibility khud on hoti hai,
   // is liye nodejs_compat flag ki zaroorat nahi.
-  "compatibility_date": "2026-11-29",
+  "compatibility_date": "2026-11-30",
   // Step 9: bundled widgets (dist/widgets/*/index.html, npm run build:widgets) text ki tarah import hote hain.
   // Step 10: shared skill ki files (skills/**/*.md) bhi text ki tarah bundle hoti hain.
   "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.md"], "fallthrough": true }],
