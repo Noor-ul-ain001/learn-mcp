@@ -1,9 +1,7 @@
 # Reflection: Step 18: Deploy and Test
 
-<!-- Memory jogger, from my notes: Separate staging and production; manual approval before production. -->
+**What I learned:** I learned to keep staging and production separate, each with its own resources. CI deploys to staging first, and production only deploys after I approve it by hand.
 
-**What I learned:** _(to write in my own words)_
+**What was hard, and how I got past it:** Setting up two full environments was a lot of work, and my account limits made it harder. I wrote a release checklist so I don't forget a step.
 
-**What was hard, and how I got past it:** _(to write in my own words)_
-
-**What I will learn next on my own:** _(to write in my own words)_
+**What I will learn next on my own:** I want to learn more about gradual rollouts and rolling back a bad release.

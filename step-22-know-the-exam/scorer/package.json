@@ -6,6 +6,7 @@
   "description": "Marks work/practice-answers.md against the answer keys in the step READMEs and writes work/practice-scores.md.",
   "scripts": {
     "score": "node src/cli.ts",
+    "mock": "node src/mock-cli.ts",
     "test": "vitest run",
     "typecheck": "tsc"
   },

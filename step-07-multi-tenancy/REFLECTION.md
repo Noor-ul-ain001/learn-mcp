@@ -1,9 +1,7 @@
-# Reflection: Step 07: Multi tenant MCP server
+# Reflection: Step 07: Multi-Tenant MCP Server
 
-<!-- Memory jogger, from my notes: The tenant router; the describe_schema test that failed once. -->
+**What I learned:** I learned how to serve many companies from one server. The tenant module finds the company from the token once per request, and the tenant router sends shared companies to one database and enterprise companies to their own.
 
-**What I learned:** _(to write in my own words)_
+**What was hard, and how I got past it:** My `describe_schema` test failed once. I looked at why, fixed it and ran the tests again until they all passed.
 
-**What was hard, and how I got past it:** _(to write in my own words)_
-
-**What I will learn next on my own:** _(to write in my own words)_
+**What I will learn next on my own:** I want to learn how big SaaS companies move a customer from a shared database to a dedicated one.
