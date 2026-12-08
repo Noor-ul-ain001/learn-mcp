@@ -1,0 +1,47 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // The notes live in Workers KV, which every copy of the Worker can read.
+  // Locally (wrangler dev, tests) this uses local storage; deployed, it uses
+  // the namespace learn-mcp-step-04-notes. The id is not a secret.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "a96d9ec0ab154aa9a08c9a916f48e538"
+    }
+  ],
+  // Sign-in data only (users, sessions, companies, OAuth clients and tokens),
+  // used by Better Auth. Notes stay in KV. The database is
+  // learn-mcp-step-04-auth; migrations_dir is where Better Auth's generated
+  // SQL migrations go (instruction 4). The id is not a secret.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "03902fd3-05e4-4de6-afba-1a11b2a26bcc",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // One copy of Zod in the bundle. The MCP SDK imports "zod/v4" while Better
+  // Auth imports "zod"; bundled as two module instances, Zod's classes stop
+  // recognising each other and the Worker fails at startup with
+  // "ZodLazy is not a constructor". Zod 4's "zod" and "zod/v4" are the same
+  // API, so pointing one at the other is safe.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // The public URL of this Worker. Better Auth builds the OAuth issuer and
+  // the MCP resource (<url>/mcp) from it. Locally, .dev.vars overrides it with
+  // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
+  // with `wrangler secret put`, never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.awaismudasir10.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
