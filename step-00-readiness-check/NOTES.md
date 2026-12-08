@@ -21,6 +21,6 @@
 
 ## Reflection
 
-- 
-- 
-- 
+- What I learned: An environment variable only lives in the terminal session where I set it, and if a real key is ever pushed to my public fork, I must rotate it first, because deleting the commit is not enough.
+- What was hard and how I got past it: The project thread ran in Claude's cloud, so it showed the wrong Node version and couldn't see my folder; I ran the checks in my own terminal and used the Code tab to create NOTES.md locally.
+- What I will learn next on my own: I will read book sections 14.4 (Zod schemas), 19.3 (SQL JOIN and GROUP BY) and field guide F0 (secrets), because those were the checks I passed only after review.
