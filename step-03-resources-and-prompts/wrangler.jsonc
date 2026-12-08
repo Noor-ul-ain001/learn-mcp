@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-03",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // The notes live in Workers KV, which every copy of the Worker can read.
+  // Locally (wrangler dev, tests) this uses local storage; deployed, it uses
+  // the namespace learn-mcp-step-03-notes-v2. The id is not a secret.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "ee9b68300c4c419ebe465e2771368c18"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
