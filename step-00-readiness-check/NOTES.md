@@ -11,7 +11,7 @@
 
 | Check | Passed? | What I read |
 | --- | --- | --- |
-| 1. Git and GitHub | Pending (doing now) | |
+| 1. Git and GitHub | Passed | |
 | 2. The terminal | Passed | |
 | 3. Reading TypeScript | Passed after review | 14.4 Zod schemas, 14.8 async/await |
 | 4. HTTP, JSON and APIs | Passed | |
