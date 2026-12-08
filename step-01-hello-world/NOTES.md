@@ -53,6 +53,6 @@ Run `npx wrangler login` first if `whoami` says you are not logged in. The Worke
 
 ## Reflection
 
-- 
-- 
-- 
+- What I learned: I learned how to make MCP tools (greet and get_time), run the server on my computer, deploy it to Cloudflare, and connect it to Claude and ChatGPT.
+- What was hard and how I got past it: It was hard to understand why the server must be made new for every request. The test with 20 calls at the same time showed me that shared data can mix up users' answers.
+- What I will learn next on my own: I will read book lesson 17.2 on how the model picks the right tool, before I start Step 02 on designing good tools.
