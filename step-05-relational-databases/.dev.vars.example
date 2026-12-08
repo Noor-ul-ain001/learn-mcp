@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development (.dev.vars is git-ignored).
+# Generate a secret with: node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Your Neon connection string for THIS step's branch (step-05), from the Neon
+# console (Connect). Never commit the real one. Deployed: wrangler secret put DATABASE_URL
+DATABASE_URL=postgresql://USER:PASSWORD@HOST.neon.tech/neondb?sslmode=require
