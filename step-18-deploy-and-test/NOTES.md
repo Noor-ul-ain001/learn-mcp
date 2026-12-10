@@ -32,10 +32,20 @@ Staging: https://learn-mcp-step-18-staging.awaismudasir10.workers.dev/mcp
 ## To do by hand
 
 - [ ] In the GitHub fork: add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and a `production` environment with yourself as a required reviewer (Settings, Environments), then the repository variable `CLOUDFLARE_DEPLOY` set to `true`. All of it is free. Until then CI runs the tests and skips the deploy jobs.
-- [ ] Run `TEST-PLAN.md` against production in claude.ai (or Claude Desktop) and ChatGPT; screenshots `claude.png` and `chatgpt.png`.
+- [x] Run part of `TEST-PLAN.md` against production in claude.ai: 8 checks, all pass (10 Dec 2026).
+- [ ] The rest of `TEST-PLAN.md`, and the run in ChatGPT.
 - [ ] Project defence video (milestone), with its link here.
 
 **Defence video:**
+
+## Screenshots
+
+Taken on 10 Dec 2026 in claude.ai against production (`learn-mcp-step-18.awaismudasir10.workers.dev`):
+
+- `claude.png`: test plan #4, "How did sales go month by month this year?" The sales chart widget (`get_sales_summary`).
+- `claude-abstain.png`: #9, a question the policies don't cover (weather in Lahore). The policy search found no rule close enough, so it gave no answer.
+- `claude-confirm-clear.png`: #19, clearing the draft asks me to type CLEAR first. I declined, and the draft was kept.
+- `chatgpt.png`: ChatGPT, taken earlier.
 
 ## Reflection
 
