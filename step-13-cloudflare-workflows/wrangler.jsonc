@@ -1,0 +1,139 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-13",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-09",
+  // Sign-in data only (users, sessions, companies, OAuth clients and tokens),
+  // used by Better Auth, plus the tenant registry (migrations/0003): which
+  // tier each company is on and which binding reaches a dedicated database. Business data lives in Neon, through Hyperdrive. The database is
+  // learn-mcp-step-13-auth; migrations_dir is where Better Auth's generated
+  // SQL migrations go (copied from step 4). The id is not a secret.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "a895a5a4-b3fc-472e-9f1f-58a726512062",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Business data: Neon, reached only through Hyperdrive, which pools the
+  // connections. Every config logs in as stockroom_app, the connector role,
+  // with query caching OFF: the cache keys on the query text, not on the
+  // company set in the transaction, so it could hand one company another
+  // company's rows. The ids are not secrets; the connection strings inside
+  // the configs are, and never appear here.
+  //
+  // The tenant router (src/db.ts) picks one per request:
+  //   HYPERDRIVE              the shared database (step-13 branch): every
+  //                           shared-tier company, kept apart by RLS
+  //   TENANT_DB_<NAME>        one per dedicated (enterprise) company, its own
+  //                           Neon database; named in that company's row of
+  //                           the tenant table (npm run tenant:tier)
+  //
+  // Locally, `wrangler dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
+  // from the git-ignored .env instead (written by npm run db:connector).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "0273fff2f2ab406dbd404471ac6820fe"
+    },
+    {
+      "binding": "TENANT_DB_ENTERPRISE",
+      "id": "2848624da5ec4c8e865ce507722185cf"
+    }
+  ],
+  // Per-company caches, every key built with tenantKey() so it starts with
+  // org:<orgId>: (company settings live at org:<orgId>:settings).
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_CACHE",
+      "id": "be8607f3526142b3b130d013922f9fbb"
+    }
+  ],
+  // Workers AI, for search by meaning: the Worker embeds questions and new
+  // policy documents with @cf/baai/bge-m3 (1,024 dimensions) through this
+  // binding (src/retrieval/embed.ts). No API token in the Worker: the binding
+  // is the credential. Under `wrangler dev` it calls Cloudflare for real (an
+  // AI binding is always remote); the tests use a deterministic test
+  // embedder instead (EMBEDDER=test in vitest.config.ts), so they need no
+  // network and no Cloudflare login.
+  "ai": {
+    "binding": "AI"
+  },
+  // One copy of Zod in the bundle. The MCP SDK imports "zod/v4" while Better
+  // Auth imports "zod"; bundled as two module instances, Zod's classes stop
+  // recognising each other and the Worker fails at startup with
+  // "ZodLazy is not a constructor". Zod 4's "zod" and "zod/v4" are the same
+  // API, so pointing one at the other is safe.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // The public URL of this Worker. Better Auth builds the OAuth issuer and
+  // the MCP resource (<url>/mcp) from it. Locally, .dev.vars overrides it with
+  // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
+  // with `wrangler secret put`, never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-13.learn-mcp-steps-11-15.workers.dev",
+    // Which embedder the Worker uses: "bge-m3" (Workers AI) in production.
+    // Only the tests set "test".
+    "EMBEDDER": "bge-m3",
+    // Write-tool calls allowed per user per minute (src/state/write-limit.ts).
+    "WRITE_LIMIT_PER_MINUTE": "20"
+  },
+  // Step 11: one UserState Durable Object per signed-in user per company,
+  // named org:<orgId>:user:<userId> (src/state/user-state-client.ts). It holds
+  // the user's draft order and write rate limit. SQLite-backed, the storage
+  // backend the free plan supports; the migration tag records that the class
+  // was added, and is never edited once deployed.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Step 12: background order imports. bulk_import_orders sends batches of
+  // rows to the queue; this same Worker consumes them.
+  // - max_batch_size 5 / max_batch_timeout 5: up to 5 messages (250 rows) per
+  //   call, or whatever arrived within 5 seconds.
+  // - max_retries 3: a batch that fails (the database is unreachable) is tried
+  //   3 more times, with the growing delay set in the consumer.
+  // - dead_letter_queue: then it moves to the -dlq queue, whose consumer marks
+  //   its rows failed so the import still finishes.
+  // - max_concurrency 2: at most two consumers at once, to be gentle with Neon.
+  // The step number in the names keeps a later step, which copies this
+  // config, from consuming this step's messages.
+  // Step 12: background order imports. bulk_import_orders sends batches of
+  // rows to the queue; this same Worker consumes them.
+  // - max_batch_size 5 / max_batch_timeout 5: up to 5 messages (250 rows) per
+  //   call, or whatever arrived within 5 seconds.
+  // - max_retries 3: a batch that fails (the database is unreachable) is tried
+  //   3 more times, with the growing delay set in the consumer.
+  // - dead_letter_queue: then it moves to the -dlq queue, whose consumer marks
+  //   its rows failed so the import still finishes.
+  // - max_concurrency 2: at most two consumers at once, to be gentle with Neon.
+  // The step number in the names keeps a later step, which copies this
+  // config, from consuming this step's messages.
+  "queues": {
+    "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-13-order-imports" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-13-order-imports",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "max_concurrency": 2,
+        "dead_letter_queue": "learn-mcp-step-13-order-imports-dlq"
+      },
+      { "queue": "learn-mcp-step-13-order-imports-dlq", "max_batch_size": 10, "max_batch_timeout": 5 }
+    ]
+  },
+  // Step 13: the generate_sales_report Workflow, a durable job in steps that
+  // ends waiting for an admin's approval. Its runs are named by report id.
+  "workflows": [{ "name": "learn-mcp-step-13-sales-report", "binding": "SALES_REPORT", "class_name": "SalesReportWorkflow" }],
+  // Skill files (skills/**) are Markdown, bundled as text modules so the
+  // Worker can serve them without a file system (src/skills/shared.ts).
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": true
+  }
+}

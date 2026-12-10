@@ -1,0 +1,37 @@
+# CI for step 13: typecheck, the tests (in the Workers runtime, against a
+# local Postgres with pgvector) and the retrieval question set. The eval runs
+# with the deterministic test embedder, so CI needs no Cloudflare login and
+# no secrets; it fails if found-in-top-three, abstentions or the product
+# results drop below evals/baseline.json.
+name: step-13
+
+on:
+  push:
+    paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13.yml"]
+  pull_request:
+    paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-13-cloudflare-workflows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-13-cloudflare-workflows/package-lock.json
+      - run: npm ci
+      # wrangler types reads the secret's NAME from .dev.vars; the example's
+      # placeholder is enough (the tests set their own value).
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run typecheck
+      - run: npm test
+      - name: Retrieval question set (fails if a number drops)
+        run: npm run eval:retrieval -- --check
