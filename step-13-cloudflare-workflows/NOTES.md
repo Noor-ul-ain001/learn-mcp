@@ -68,9 +68,11 @@ Workflows saves every `step.do()` result. After a crash or a redeploy, a run res
 
 ## Screenshots
 
-Taken on 30 Nov and 7 Dec 2026 from the live server.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 7 Dec 2026.
 
-- `claude.png` (three parts): the 2026 year-end report started and checked until it was waiting for approval, with its totals, top products and top customers; then approved and published.
+- `claude-report-chart.png`: the 2026 year-end report started, with the sales widget showing revenue by month.
+- `claude.png`: the report checked until it was waiting for approval, with its totals (1,798,680.00 from 279 orders), best month, top product and top customer.
+- `claude-approved.png`: the report approved by the admin and its status checked again: published.
 - `chatgpt.png`: ChatGPT starting the report job and showing it finished and awaiting admin approval, with the steps it completed.
 
 ## Reflection

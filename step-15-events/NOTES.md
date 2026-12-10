@@ -79,9 +79,9 @@ The server now emits two business events through the MCP Events extension (`io.m
 
 ## Screenshots
 
-Taken on 1 Dec and 7 Dec 2026 from the live server.
+`claude.png` retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 7 Dec 2026.
 
-- `claude.png`: Claude listing the two events from an end-to-end test with `list_recent_events`: `order.created` for SO-0310 and `sales.threshold_reached` for December. Claude doesn't support the Events extension yet, so this tool is the fallback.
+- `claude.png`: Claude placing order SO-0306 for Karachi Foods, then listing the last hour's events with `list_recent_events`: one `order.created` event for SO-0306 with the matching total. Claude doesn't support the Events extension yet, so this tool is the fallback.
 - `chatgpt.png`: ChatGPT preparing a company activity feed with the latest orders, the bulk import and the report jobs. It doesn't show a webhook event arriving.
 
 ## Project defence

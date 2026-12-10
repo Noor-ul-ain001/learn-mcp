@@ -100,9 +100,10 @@ order_date,customer,product,quantity
 
 ## Screenshots
 
-Taken on 30 Nov and 7 Dec 2026 from the live server.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 7 Dec 2026.
 
-- `claude.png` (two parts): a bulk import of five rows where two orders went in and three were rejected with a reason each; then `get_import_status` showing it finished with 2 done and 3 failed.
+- `claude-import.png`: a bulk import of the five-row sample CSV: two orders went in and three were rejected with a reason each (no such customer, a future date, a quantity that isn't a number).
+- `claude.png`: `get_import_status` for the same import: 5 rows, 2 done, 3 failed with their reasons, none still waiting, finished.
 - `chatgpt.png`: ChatGPT listing the five most recent orders in the orders widget, and checking whether any bulk imports are on record.
 
 ## Reflection

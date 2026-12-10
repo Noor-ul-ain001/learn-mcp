@@ -84,9 +84,11 @@ Changed tests: there are 23 tools, and the four draft tools are in the annotatio
 
 ## Screenshots
 
-Taken on 30 Nov and 7 Dec 2026 from the live server.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 7 Dec 2026.
 
-- `claude.png` (two parts): the draft submitted as order SO-0307 and then empty; and 25 quick calls where calls 21 to 25 were refused by the rate limit ("at most 20 write actions per user per minute. Nothing was changed").
+- `claude-draft.png`: a draft order for Lahore Mart (10 x Wheat Flour 10kg, 8 x Basmati Rice 5kg) with today's prices and an estimated total of 36,100.00, not yet submitted.
+- `claude.png`: the draft submitted as order SO-0306 for 36,100.00, and the draft empty afterwards.
+- `claude-rate-limit.png`: 59 quick `add_to_draft` calls: 43 succeeded and 16 were refused by the rate limit ("Rate limit reached: each user may make at most 20 changes a minute ... Nothing was changed. Try again in 2 second(s)").
 - `chatgpt.png`: ChatGPT showing a draft order for Lahore Mart (Ghee 1kg x 5), saved but not submitted.
 
 ## Reflection

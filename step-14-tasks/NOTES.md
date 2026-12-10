@@ -115,9 +115,9 @@ Other updates: the tool contract (18 sales tools; `generate_sales_report` is not
 
 ## Screenshots
 
-Taken on 1 Dec and 7 Dec 2026 from the live server.
+`claude.png` retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 7 Dec 2026.
 
-- `claude.png`: Claude running the sales report for 1 Jan to 30 Nov 2026 and showing the report widget: built and waiting for admin approval, with revenue by month.
+- `claude.png`: Claude running `generate_sales_report` for 2026 and checking it until it was waiting for admin approval, with an executive summary (revenue, orders, units, best month, top product, top customer) and the report id.
 - `chatgpt.png`: ChatGPT generating the 2026 sales report: generated and awaiting admin approval, with total revenue, total orders and revenue by month.
 
 Neither Claude nor ChatGPT supports the Tasks extension yet (see "Client support" at the top), so in both the tool gave an ordinary result with the report id, and the model checked the status with `get_report_status`.
