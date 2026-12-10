@@ -27,7 +27,7 @@ I have no Claude API credits, so I followed [The Quratulain Zero-Cost AI Workflo
 
 - `npm run evals` (`scripts/evals.ts`) is written: part 1 sends each prompt with the server's own `tools/list` definitions to the Claude API and checks the chosen tool and arguments; part 2 runs the 20 read-only prompts through the MCP connector. It is **not run**, because it needs credits.
 - Its free `--dry-run` signs in to the live server through OAuth (read scope only), reads `tools/list` and checks that every expected tool exists. Result against the live server: `tools/list: 30 tools. Prompts: 30 (20 read-only for the connector run). Dry run: every expected tool exists. No Claude API call was made (free).`
-- The evidence is the manual pass: all 30 prompts by hand in claude.ai and in ChatGPT, first pass and final, in `evals/manual-pass.md`. **(To do by hand.)**
+- The evidence is the manual pass: all 30 prompts by hand in claude.ai and in ChatGPT, first pass and final, in `evals/manual-pass.md`. Claude first pass (10 Dec 2026): **27 of 30** chose the expected tool, and 3 asked a question first (P18, P26, P28). The tool for each prompt was read from the Worker's `tool_call` log lines, saved in `evals/claude-pass-tool-calls.txt`. The ChatGPT pass is still to do.
 
 ## Observability
 
@@ -64,9 +64,16 @@ After undoing it: `Architecture check passed: every rule in ARCHITECTURE.md hold
 
 ## Still to do by hand
 
-- [ ] Manual eval pass in claude.ai and ChatGPT (`evals/manual-pass.md`), then the tool-set review at its end.
+- [x] Manual eval pass in claude.ai (first pass, 27/30).
+- [ ] The same pass in ChatGPT, then the tool-set review at the end of `evals/manual-pass.md`.
 - [ ] Trigger a few tool calls from Claude and ChatGPT, then screenshot the logs, one trace and the metrics in the dashboard.
-- [ ] Screenshots `claude.png` and `chatgpt.png`: passing CI, eval results, a trace.
+- [ ] Screenshot of a trace in the Cloudflare dashboard.
+
+## Screenshots
+
+- `ci-passing.png`: GitHub Actions run #3 of `step-17.yml` passing, with the Vitest report (5 test files, 60 tests passed).
+- `claude.png`: eval prompt P01 in claude.ai. Claude chose `get_sales_summary` and the sales chart widget shows (279 orders, revenue 1,798,680).
+- `chatgpt.png`: ChatGPT, taken on the first account.
 
 ## Reflection
 

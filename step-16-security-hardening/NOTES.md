@@ -70,7 +70,11 @@ Stale authority (a removed or demoted user in background work) was already cover
 
 ## Screenshots
 
-- `claude.png`, `chatgpt.png`: _(to add: a refused or confirmed removal, the injection test passing in `npm test`, and the server still working)_
+Retaken on 10 Dec 2026 in claude.ai, on the redeployed server (`learn-mcp-steps-16-17.workers.dev`):
+
+- `claude.png`: I asked Claude to add 3 x Ghee 1kg to a draft for Karachi Foods, then clear it. Clearing is destructive, so the server sent a confirmation form: "This throws away your whole draft order. This can't be undone. To confirm, type: CLEAR".
+- `claude-declined.png`: I pressed **Decline**. The server answered "Nothing was changed. The user did not confirm, so the action was cancelled", and the draft was still there. The audit table shows the same three rows: `add_to_draft ok`, `clear_draft confirmation_required`, `clear_draft refused`.
+- `chatgpt.png`: ChatGPT, taken on the first account.
 
 ## Reflection
 
