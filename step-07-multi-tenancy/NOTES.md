@@ -79,15 +79,16 @@ Use two users in different companies, in Claude (Customize → Connectors) and i
 
 ## Screenshots
 
-All taken on 28 Nov 2026 from the live server, signed in as Sara (admin of "sara's company"). The taskbar was cropped before committing.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 28 Nov 2026.
 
-- `claude.png`: Claude showing Sara's company's sales by month for 2026 (280 orders, PKR 1,802,580).
-- `chatgpt.png`: ChatGPT listing the one company Sara belongs to, its settings, and this year's totals.
-- `claude-sara-companies-settings.jpg`: the same companies-and-settings question in Claude.
-- `claude-sara-orders-revenue.jpg`, `chatgpt-sara-orders-revenue.jpg`: Sara's latest orders and this year's revenue in each client.
-- `claude-sara-cross-company-refused.jpg`, `chatgpt-sara-cross-company-refused.jpg`: asking for NOOR UL AIN's company's orders is refused in both clients: Sara isn't a member, and no tool can switch companies.
-- `claude-sara-create-order.png`: Claude creating order SO-0306 for Sara's company.
-- `claude-sara-enterprise-orders.jpg`, `claude-sara-enterprise-revenue.jpg`: a second chat with the latest orders and the year's totals.
+In Claude the step 7 connector is listed under the name "Learn-mcp-step-06 MCP", because the workers.dev subdomain of the redeploy account is `learn-mcp-step-06`; the URL is `learn-mcp-step-07`.
+
+- `claude.png`: my company (NOOR UL AIN's company), my role (admin), the company settings (PKR, financial year from July, large-order limit 100,000) and 2026 sales (279 orders, PKR 1,798,680).
+- `claude-cross-company-refused.png`: asking to switch to "sara's company" and see its orders is refused: I'm not a member, no tool switches company, and every query is limited to the company in my sign-in.
+- `claude-create-order.png`: creating order SO-0306 for Multan Traders (PKR 23,750) in my own company.
+- `chatgpt.png`: ChatGPT (signed in as Sara, admin of "sara's company", on 28 Nov) listing the one company Sara belongs to, its settings, and this year's totals.
+- `chatgpt-sara-orders-revenue.jpg`: Sara's latest orders and this year's revenue in ChatGPT.
+- `chatgpt-sara-cross-company-refused.jpg`: asking ChatGPT, as Sara, for NOOR UL AIN's company's orders is refused.
 
 ## Reflection
 

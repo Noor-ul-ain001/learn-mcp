@@ -131,12 +131,11 @@ Use two users in different companies. Load `standard` into one and `strict` into
 
 ## Screenshots
 
-Taken on 28 Nov and 2 Dec 2026 from the live server.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; the `chatgpt*` files are from 28 Nov and 2 Dec 2026.
 
-- `claude.png`: Claude finding products for a family dinner by meaning, and answering the bulk-discount question with each policy rule cited as (discounts, line).
-- `claude-cited-policy.jpg`: Claude answering "how much discount can I give without approval?" with the rules cited by document and line.
-- `claude-abstain.jpg`: Claude abstaining on "What does our policy say about the office wifi password?": the policies don't cover it, so it says so instead of guessing.
-- `claude-find-products.jpg`: Claude finding Cooking Oil and Ghee for "which products would I use for frying?".
+- `claude.png`: "how much discount can I give without a manager's approval?" answered only from the policies, each rule cited (discounts, rules 1 to 3).
+- `claude-abstain.png`: "what does our policy say about the office wifi password?": no rule is close enough, so Claude says so instead of guessing.
+- `claude-find-products.png`: `find_products` for "products for frying": Cooking Oil 1L, plus a Dishwash Bar match that Claude itself flags as not for frying.
 - `chatgpt.png`: ChatGPT answering the discount question with the three rules cited by line.
 - `chatgpt-abstain.jpg`: ChatGPT abstaining on the same wifi-password question.
 

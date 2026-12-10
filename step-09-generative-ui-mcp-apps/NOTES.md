@@ -107,9 +107,9 @@ Known differences to look for:
 
 ## Screenshots
 
-Taken on 29 Nov 2026 from the live server.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 29 Nov 2026.
 
-- `claude.png`: Claude drawing the sales-by-month chart widget for "Chart our sales by month this year", with the month, product and customer tabs.
+- `claude.png`: Claude drawing the sales chart widget for 2026 by month (month, product and customer tabs; 279 orders, 1,798,680.00), with the best and weakest month.
 - `chatgpt.png`: the same chart widget in ChatGPT for the same question.
 
 ## Reflection

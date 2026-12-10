@@ -89,9 +89,10 @@ Changed tests: there are 19 tools, `company_playbook` is in the row-level securi
 
 ## Screenshots
 
-Taken on 29 Nov and 7 Dec 2026 from the live server.
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; `chatgpt.png` is from 7 Dec 2026.
 
-- `claude.png`: Claude loading the `monthly-sales-review` and `company-playbook` skills for "prepare our monthly sales review for October 2026", then showing the sales chart widgets.
+- `claude-review-widgets.png`: Claude following the `monthly-sales-review` skill for November 2026: the sales widget by customer and the month's orders table.
+- `claude.png`: as admin, setting the company playbook with `update_company_playbook` (target PKR 175,000, minimum 5 units per line, sign-off above 10% discount), reading it back as version 1, and checking November against the target: beaten by PKR 6,065 (103.5%).
 - `chatgpt.png`: ChatGPT reading the company's sales playbook (version 1) and summarising its rules: the monthly target, the minimum order quantity and who signs off.
 
 ## Project defence

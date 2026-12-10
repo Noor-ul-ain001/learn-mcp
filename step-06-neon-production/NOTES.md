@@ -112,12 +112,15 @@ In Claude (Customize → Connectors → add the URL above) and ChatGPT (Plugins 
 
 ## Screenshots
 
-- `claude.png`, `chatgpt.png`: the latest 5 orders, the first page of `list_orders`, in each client (28 Nov 2026, from the live server)
-- `claude-next-page.png`, `chatgpt-next-page.jpg`: paging through orders
-- `claude-create-order.png`, `chatgpt-create-order.jpg`: creating an order
-- `claude-sales-summary-*.png`, `chatgpt-sales-summary-chart.png`: sales summaries
+Claude screenshots retaken on 10 Dec 2026 from the redeployed server; the `chatgpt*` files are from 28 Nov 2026.
 
-The taskbar and chat times were cropped or covered before committing.
+- `claude.png`: the 5 most recent orders, the first page of `list_orders`, with a cursor for the next page.
+- `claude-next-page.png`: the next 5 orders, fetched with that cursor, with no order skipped or repeated.
+- `claude-create-order.png`: `create_order` for Lahore Mart (6 x Basmati Rice 5kg, 4 x Cooking Oil 1L): order SO-0306, total 16,940.
+- `claude-sales-summary.png`: 2026 sales by month (280 orders, 1,815,620 including the new order), with the best month.
+- `chatgpt.png`, `chatgpt-next-page.jpg`, `chatgpt-create-order.jpg`, `chatgpt-sales-summary-chart.png`: the same flows in ChatGPT.
+
+The taskbar and chat times were cropped or covered in the ChatGPT screenshots before committing.
 
 ## Reflection
 
