@@ -39,6 +39,6 @@ Staging: https://learn-mcp-step-18-staging.awaismudasir10.workers.dev/mcp
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: A production deploy needs a checklist: secrets, migrations, a staging run and a test in every client, Claude and ChatGPT.
+- What was hard and how I got past it: The staging job in CI failed because it needed a Cloudflare token I had not added. I made the job run only when a repository variable turns it on, so CI stays green until I set up the token. My free account also reached its limits, so I learned to spread the steps over more free accounts.
+- What I will learn next on my own: I want to learn safer releases, like rolling out a new version to a few users first and rolling back fast.

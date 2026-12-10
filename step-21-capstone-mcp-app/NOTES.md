@@ -155,6 +155,6 @@ At Pro's $29, the infrastructure per company is well under 10% of the price, whi
 
 ## Reflection
 
-- **What I learned:**
-- **What was hard, and how I got past it:**
-- **What I will learn next on my own:**
+- **What I learned:** I built a new product, Stockroom Inventory, by putting together what I learned in all the earlier steps, and I had to explain why I chose each extra.
+- **What was hard, and how I got past it:** The free plan allows only 10 D1 databases and 10 Hyperdrive configs per account, and after 20 steps my accounts were full. I deleted what I no longer needed and moved some steps to new free accounts.
+- **What I will learn next on my own:** I want to build a server for a real client, talk to them first, and run the evals with real users.

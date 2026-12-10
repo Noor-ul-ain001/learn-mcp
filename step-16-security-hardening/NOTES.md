@@ -78,6 +78,6 @@ Retaken on 10 Dec 2026 in claude.ai, on the redeployed server (`learn-mcp-steps-
 
 ## Reflection
 
-- What I learned: _(in your own words)_
-- What was hard and how I got past it: _(in your own words)_
-- What I will learn next on my own: _(in your own words)_
+- What I learned: A tool that deletes or changes something important must ask the user first. The server sends a confirmation form, and its state is sealed and tied to my company and my user, so nobody else can reuse it. I also learned to treat text from the database as data, never as instructions.
+- What was hard and how I got past it: A test that changes the sealed state passed most of the time but sometimes failed in CI. The last character of the encoded state carries unused bits, so changing it sometimes changed nothing. I changed a character in the middle instead, and the test became reliable.
+- What I will learn next on my own: I want to learn more about OAuth scopes and how to design the least access a tool really needs.

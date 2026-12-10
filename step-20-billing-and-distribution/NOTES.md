@@ -49,6 +49,6 @@ Practice: (write your answers here before opening them)
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: A server can be a product: plans, usage limits per company, and payment through Stripe. Anything that costs money asks the user first.
+- What was hard and how I got past it: I had to keep everything free, so I used only Stripe test mode and placeholder keys, never real ones, and checked the files before every commit so no secret was saved.
+- What I will learn next on my own: I want to learn how to list a server in a directory and how real customers sign up and pay.

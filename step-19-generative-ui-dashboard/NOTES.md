@@ -46,6 +46,6 @@ Practice: (write your answers here before opening them)
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: In generative UI the model chooses which screen to show from what the user wants, and the server only gives it the tools, the data and the widgets.
+- What was hard and how I got past it: Keeping the widget data small and the same in every client took care. The shared security test from step 16 also failed here sometimes, and the same fix made it pass.
+- What I will learn next on my own: I want to learn more about designing dashboards that are easy to read, with good charts and colours.

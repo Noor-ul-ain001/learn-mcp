@@ -77,6 +77,6 @@ After undoing it: `Architecture check passed: every rule in ARCHITECTURE.md hold
 
 ## Reflection
 
-- What I learned:
-- What was hard and how I got past it:
-- What I will learn next on my own:
+- What I learned: Tests show the code works, but only an eval shows whether the model picks the right tool. Logs and traces show what happened on the live server, without logging private data.
+- What was hard and how I got past it: I had no Claude API credits, so I could not run the automatic eval. I did the eval by hand in claude.ai and read the server's own log lines to see which tool each prompt really called. 27 of 30 were right, and 3 asked me a question first.
+- What I will learn next on my own: I want to learn how to write better tool descriptions so the model asks fewer questions, and how to set alerts on the metrics.
