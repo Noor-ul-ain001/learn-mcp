@@ -79,7 +79,14 @@ The rule I used: **who should decide when it happens?** If it's the model, make 
 
 ## Screenshots
 
-`claude.png`, `claude-attached-note.png`, `chatgpt.jpg` and the `inspector-*.png` files were taken on 27 and 28 Nov 2026, from my first deploy of this step. That version used UUID note IDs and a customer field. The code here was rebuilt and redeployed on 8 Dec 2026, with tags and `n_…` note IDs.
+- `claude.png`: Claude (10 Dec 2026) saving a "Weekly stock check - Hyderabad branch" note. Its `list_notes` call right after came back empty, because Workers KV can take up to a minute to list a new key.
+- `claude-followup.png`: the same chat a minute later: `list_notes` now shows the note, and Claude turns it into a to-do list.
+- `chatgpt.png`: ChatGPT (10 Dec 2026) opening the same note with `get_note` and turning it into a reorder plan.
+- `inspector-prompt.png`: the MCP Inspector running the `summarize_notes` prompt with `tag=stock-check`.
+- `inspector-resource-read.png` and `inspector-protocol-resources-read.png`: the MCP Inspector reading a note as the resource `note://{id}`. On 10 Dec 2026 I read `note://n_0mxhbt4yk_9ebca68b` the same way on the live server, and it returned the stock-check note.
+- These and the other `inspector-*.png` files (apart from `inspector-prompt.png`) were taken on 27 and 28 Nov 2026, from my first deploy of this step, which used UUID note IDs and a customer field. The code was rebuilt and redeployed on 8 Dec 2026, with tags and `n_…` note IDs.
+
+**How the clients show resources and prompts today (10 Dec 2026):** claude.ai lists step-03 under the "+" menu's plugins only as an on/off switch, and `/` does not list `summarize_notes`, so neither a note can be attached nor the prompt run there. ChatGPT does not show MCP resources or prompts either. Both clients reach the same notes through the tools, and the MCP Inspector shows the resource and the prompt working.
 
 ## Reflection
 

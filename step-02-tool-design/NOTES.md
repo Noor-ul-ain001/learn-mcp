@@ -52,11 +52,13 @@ The server deploys as the `learn-mcp-step-02` Worker, so Step 01 stays live besi
 
 ## Screenshots
 
-- `claude.png`: Claude choosing the right notes tool to save, list, read and delete a note, then a five-prompt run.
-- `chatgpt.png`: ChatGPT saving a note through `create_note`.
+- `claude.png`: Claude (10 Dec 2026) saving a "Client call - Lahore Mart" note with `create_note`, then listing every note with `list_notes`.
+- `chatgpt.png`: ChatGPT (10 Dec 2026) listing the notes with `list_notes`, then opening the Lahore Mart note with `get_note`.
 - `inspector-*.png` and `cloudflare-*.png`: the MCP Inspector calls, and the Worker and KV namespace in the Cloudflare dashboard.
 
-The Claude, Inspector and Cloudflare screenshots were taken on 27 Nov 2026, from my first deploy of this step. That version had slightly different tool titles ("Save a new note"), a customer field and UUID note IDs. The code here was rebuilt and redeployed on 8 Dec 2026, and `chatgpt.png` shows that version.
+The Inspector and Cloudflare screenshots were taken on 27 Nov 2026, from my first deploy of this step. That version had slightly different tool titles ("Save a new note"), a customer field and UUID note IDs. The code here was rebuilt and redeployed on 8 Dec 2026; the Claude and ChatGPT screenshots show that version.
+
+ChatGPT at first kept its old copy of the tools, which expected UUID note IDs, so `get_note` refused the new `n_…` IDs. Refreshing the plugin's tools (Plugin settings, Refresh tools) fixed it.
 
 ## Reflection
 
