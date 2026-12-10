@@ -1,0 +1,8 @@
+// Used only by the Node scripts (npm run embed, npm run eval:retrieval) to
+// reach Workers AI through your `wrangler login`, with no API token: wrangler
+// starts a local proxy to this AI binding. Never deployed; it has nothing else.
+{
+  "name": "learn-mcp-step-11-embed",
+  "compatibility_date": "2026-12-09",
+  "ai": { "binding": "AI", "remote": true }
+}
