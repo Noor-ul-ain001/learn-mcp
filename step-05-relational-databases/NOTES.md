@@ -139,12 +139,14 @@ The same SQL was also run read-only against the live Neon database: all ten ques
 
 ## Screenshots
 
-- `claude.png`, `chatgpt.png`: the model explaining the schema and answering a business question
-- `claude-*.png`, `chatgpt-*.png`: schema, keys, monthly revenue, top customers, price changes and the two-cities anomaly in each client
+- `claude.png`: Claude (10 Dec 2026) explaining the five tables and their keys with `describe_schema`.
+- `claude-top-customers.png`: the same answer, ranking the top customers by 2026 revenue with `answer_business_question`.
+- `chatgpt.png`: ChatGPT (10 Dec 2026) explaining the same schema.
+- `chatgpt-monthly-revenue.png`: ChatGPT charting revenue by month for 2026; November was the strongest month.
 - `inspector-*.png`: the tools in the MCP Inspector
 
 ## Reflection
 
-- What I learned: Normal forms keep each fact in one place: 1NF means one value per cell, 2NF means every column depends on the whole key, and 3NF means no column depends on another non-key column; unit_price on order_items is a copy kept on purpose so old sales don't change when the catalog price does.
-- What was hard and how I got past it: Turning the flat spreadsheet into 3NF tables with org_id in every key and foreign key was confusing at first; I went one normal form at a time, read each migration's SQL before running it, and tested it on my Neon dev branch before applying it to a fresh branch.
-- What I will learn next on my own: I will read book sections 19.5 (where each fact belongs) and 19.6 (changing tables safely with migrations), and practise reading SQL from field guide F5, so I can check every query an agent writes for me.
+- What I learned: A good database keeps each fact in only one place. I split one big sales sheet into five tables (categories, products, customers, orders and order items), and I put the company id in every key so one company can never see another company's data.
+- What was hard and how I got past it: When I came back to take new screenshots, my new company had no sales, and the seed script failed because the database password in my .dev.vars was old. I copied the new connection string from Neon, ran the seed again, and then Claude and ChatGPT could answer real questions.
+- What I will learn next on my own: I will practise reading SQL queries myself, so I can check that a query an AI writes for me gives the right answer.
