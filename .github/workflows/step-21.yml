@@ -12,8 +12,8 @@
 #                  its free dry run (every expected tool exists) and the manual
 #                  pass is the evidence.
 #   Environments:  "production" with yourself as a required reviewer.
-# Without the Cloudflare secrets, the staging job fails at the deploy step
-# and production never starts: the tests still run on every push.
+# Then set the repository variable CLOUDFLARE_DEPLOY to "true". Until it is set,
+# the staging and production jobs are skipped: the tests still run on every push.
 name: step-21
 
 on:
@@ -51,7 +51,10 @@ jobs:
 
   staging:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Deploys only once the repository variable CLOUDFLARE_DEPLOY is "true" (Settings,
+    # Secrets and variables, Actions, Variables), so a fork without Cloudflare
+    # secrets skips the deploy jobs instead of failing them.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true'
     runs-on: ubuntu-latest
     environment: staging
     concurrency: step-21-staging

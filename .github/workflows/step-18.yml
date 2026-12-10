@@ -13,6 +13,8 @@
 #                  asking the model, and the manual pass is the evidence.
 #   Environments:  "production" with yourself as a required reviewer
 #                  (Settings, Environments, New environment, Required reviewers).
+#   Variable:      CLOUDFLARE_DEPLOY = "true". Until it is set, the staging and
+#                  production jobs are skipped: the tests still run on every push.
 name: step-18
 
 on:
@@ -52,7 +54,10 @@ jobs:
 
   staging:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Deploys only once the repository variable CLOUDFLARE_DEPLOY is "true" (Settings,
+    # Secrets and variables, Actions, Variables), so a fork without Cloudflare
+    # secrets skips the deploy jobs instead of failing them.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_DEPLOY == 'true'
     runs-on: ubuntu-latest
     environment: staging
     concurrency: step-18-staging

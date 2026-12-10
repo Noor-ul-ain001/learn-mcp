@@ -31,7 +31,7 @@ Staging: https://learn-mcp-step-18-staging.awaismudasir10.workers.dev/mcp
 
 ## To do by hand
 
-- [ ] In the GitHub fork: add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and a `production` environment with yourself as a required reviewer (Settings, Environments). Both are free.
+- [ ] In the GitHub fork: add the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and a `production` environment with yourself as a required reviewer (Settings, Environments), then the repository variable `CLOUDFLARE_DEPLOY` set to `true`. All of it is free. Until then CI runs the tests and skips the deploy jobs.
 - [ ] Run `TEST-PLAN.md` against production in claude.ai (or Claude Desktop) and ChatGPT; screenshots `claude.png` and `chatgpt.png`.
 - [ ] Project defence video (milestone), with its link here.
 
