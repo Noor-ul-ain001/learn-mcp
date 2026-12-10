@@ -1,0 +1,5 @@
+{
+  "$comment": "The numbers npm run eval:retrieval -- --check must not drop below, per embedder. Raise them when retrieval improves; never lower them to make a change pass. Recorded 2026-12-09 (NOTES.md).",
+  "test": { "found": 9, "abstained": 2, "products": 5 },
+  "bge-m3": { "found": 10, "abstained": 2, "products": 5 }
+}

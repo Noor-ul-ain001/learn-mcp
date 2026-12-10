@@ -1,0 +1,41 @@
+# CI for step 19: architecture check, typecheck, the cross-tenant suite (now
+# with the dashboard), all tests and the retrieval question set, on every push.
+# Step 20 deploys production only (`npm run deploy`, by hand), to stay inside
+# the free plan's limits; step 18's workflow shows the staging gate and the
+# approved production job, and they can be copied back here unchanged.
+name: step-20
+
+on:
+  push:
+    paths: ["step-20-billing-and-distribution/**", ".github/workflows/step-20.yml"]
+  pull_request:
+    paths: ["step-20-billing-and-distribution/**", ".github/workflows/step-20.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-20-billing-and-distribution
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+      - run: npm ci
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run typecheck
+      - name: Cross-tenant isolation suite
+        run: npx vitest run test/tenancy test/isolation.test.ts test/data-matrix.test.ts test/dashboard.test.ts
+      - name: All tests
+        run: npm test
+      - name: Retrieval question set (fails if a number drops)
+        run: npm run eval:retrieval -- --check
