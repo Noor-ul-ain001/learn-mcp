@@ -149,6 +149,14 @@ At Pro's $29, the infrastructure per company is well under 10% of the price, whi
 
 `claude.png` and `chatgpt.png`: at least three different screens, chosen from intent, in each client.
 
+Taken on 10 Dec 2026 in claude.ai, on production (`learn-mcp-step-21.awaismudasir10.workers.dev`). Each prompt was in a new chat, and Claude picked the screen from what I asked:
+
+- `claude.png`: "give me an overview of how our inventory is doing" opened the **inventory dashboard** (`show_inventory_dashboard`): stock value 618,800, 7 low, 1 out of stock, 1 open purchase order, and a reorder-first list.
+- `claude-stock-table.png`: "list the products that are running low" opened the **stock table** (`list_products`), filtered to Low: 8 products at or below their reorder point.
+- `claude-my-plan.png`: "which plan are we on and how much have we used" opened the **my plan** card (`get_my_plan`): Free plan, 5 of 300 units used this month, and the Pro and Team plans.
+- `claude-plan-limit.png`: "open the reorder form for Basmati Rice 5kg" was refused, because the Free plan does not include purchase orders. Nothing was created, and Claude did not start an upgrade without asking.
+- `chatgpt.png`: still to take.
+
 ## Practice
 
 *(My answers to the ten practice questions, before opening the answers.)*
