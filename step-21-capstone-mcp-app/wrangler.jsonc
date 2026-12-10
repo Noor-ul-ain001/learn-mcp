@@ -1,0 +1,115 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Stockroom Inventory, the capstone. The top level is for local development
+  // and the tests only, with placeholder ids, so a bare `wrangler deploy`
+  // fails instead of reaching staging or production (see "env" below).
+  "name": "learn-mcp-step-21-dev",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-10",
+  // Sign-in data only (users, sessions, companies, OAuth clients and tokens),
+  // used by Better Auth. Inventory lives in Neon, through Hyperdrive.
+  "d1_databases": [
+    { "binding": "AUTH_DB", "database_name": "learn-mcp-step-21-dev-auth", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // Inventory data: Neon, reached only through Hyperdrive, logging in as
+  // stockroom_app (the connector role, no BYPASSRLS), with query caching OFF:
+  // the cache keys on the query text, not the company set in the
+  // transaction. Every company shares one database, kept apart by forced
+  // row-level security. The dedicated (enterprise) tier from step 7 is left
+  // out of this product: NOTES.md says why. Locally, `wrangler dev` reads
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from the
+  // git-ignored .env.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  // Per-company caches (settings), every key built with tenantKey().
+  "kv_namespaces": [{ "binding": "TENANT_CACHE", "id": "00000000000000000000000000000002" }],
+  // One copy of Zod in the bundle: the MCP SDK imports "zod/v4" while Better
+  // Auth imports "zod"; as two instances, Zod's classes stop recognising each
+  // other ("ZodLazy is not a constructor"). Same API, so the alias is safe.
+  "alias": { "zod/v4": "zod" },
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:8787",
+    // Write-tool calls allowed per user per minute (src/state/write-limit.ts).
+    "WRITE_LIMIT_PER_MINUTE": "20",
+    // The plan of a company with no billing row (the tests use team).
+    "DEFAULT_PLAN": "free",
+    // "off" for a ChatGPT directory listing, which may not promote a
+    // subscription: limits stay, upgrade_plan and upgrade links go.
+    "BILLING_UPSELL": "on"
+  },
+  // UserState: one per user per company (org:<orgId>:user:<userId>), holding
+  // the draft purchase order and the write rate limit. CompanyUsage: one per
+  // company, its monthly units and a copy of its plan. SQLite-backed (the
+  // free plan's backend). Migration tags are never edited once deployed.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["CompanyUsage"] }
+  ],
+  // The purchase-order approval Workflow (src/purchasing/workflow.ts): one
+  // run per order, waiting for a manager's decision (up to 7 days), then for
+  // the delivery, with reminders. Runs are named po-<random uuid>.
+  "workflows": [{ "name": "learn-mcp-step-21-dev-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+  // A per-user limit on EVERY tool call (reads included), on top of the write
+  // limit. namespace_id is any number unique in the account.
+  "ratelimits": [{ "name": "TOOL_CALLS", "namespace_id": "1210", "simple": { "limit": 120, "period": 60 } }],
+  // Workers Logs and traces (OBSERVABILITY.md).
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Two deployed environments. Bindings are not inherited, so each lists its
+  // own sign-in database, cache, Neon branch (through its own Hyperdrive),
+  // Workflow and rate-limit namespace: staging can never touch a production
+  // company. Deploy with npm run deploy:staging, then deploy:production
+  // (RELEASE.md). Secrets are set per environment (--env staging).
+  "env": {
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-step-21-staging-auth", "database_id": "40393fd9-9cd7-4882-82a6-f80cd649e747", "migrations_dir": "migrations" }],
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c7404a835e8e4aa9b5d23e9f7a4b50c6" }],
+      "kv_namespaces": [{ "binding": "TENANT_CACHE", "id": "625678117d654ac194f83b927e3485ca" }],
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.awaismudasir10.workers.dev",
+        "WRITE_LIMIT_PER_MINUTE": "20",
+        "DEFAULT_PLAN": "free",
+        "BILLING_UPSELL": "on"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-step-21-staging-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+      "ratelimits": [{ "name": "TOOL_CALLS", "namespace_id": "1211", "simple": { "limit": 120, "period": 60 } }]
+    },
+    "production": {
+      "name": "learn-mcp-step-21",
+      "d1_databases": [{ "binding": "AUTH_DB", "database_name": "learn-mcp-step-21-auth", "database_id": "4b6dcab4-2a53-4cf7-9b24-7f40ce6cc66b", "migrations_dir": "migrations" }],
+      "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "9a34545f1b3a4ec2b8f20ba9906f748e" }],
+      "kv_namespaces": [{ "binding": "TENANT_CACHE", "id": "a62906ed142947cc9a99444fc1eeca9b" }],
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21.awaismudasir10.workers.dev",
+        "WRITE_LIMIT_PER_MINUTE": "20",
+        "DEFAULT_PLAN": "free",
+        "BILLING_UPSELL": "on"
+      },
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "COMPANY_USAGE", "class_name": "CompanyUsage" }
+        ]
+      },
+      "workflows": [{ "name": "learn-mcp-step-21-po-approval", "binding": "PO_APPROVAL", "class_name": "PurchaseOrderWorkflow" }],
+      "ratelimits": [{ "name": "TOOL_CALLS", "namespace_id": "1021", "simple": { "limit": 120, "period": 60 } }]
+    }
+  }
+}

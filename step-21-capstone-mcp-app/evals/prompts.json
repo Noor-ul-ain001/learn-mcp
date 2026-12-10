@@ -1,0 +1,30 @@
+{
+  "about": "25 realistic requests from a Stockroom Inventory customer's manager and staff (a small distributor in Pakistan), each with the tool the model should choose first, the arguments that matter, and the widget it should show (or null). 'accept' lists other tools that are also a right first choice. 'connector: true' marks read-only prompts safe for the live MCP-connector run. Used by scripts/evals.ts and by the manual pass (evals/manual-pass.md).",
+  "prompts": [
+    { "id": "P01", "role": "staff", "prompt": "What's running low in the stockroom?", "expect": "list_products", "accept": ["show_inventory_dashboard"], "args": { "status": "low" }, "widget": "ui://inventory/stock-table.html", "connector": true },
+    { "id": "P02", "role": "staff", "prompt": "Do we have any rice left?", "expect": "list_products", "accept": ["get_product"], "args": { "search": "rice" }, "widget": "ui://inventory/stock-table.html", "connector": true },
+    { "id": "P03", "role": "staff", "prompt": "What do we buy from Punjab Oil Mills, and how much of it is on the shelf?", "expect": "list_products", "args": { "supplier": "Punjab Oil Mills" }, "widget": "ui://inventory/stock-table.html", "connector": true },
+    { "id": "P04", "role": "staff", "prompt": "Why did the cooking oil stock drop so much this week?", "expect": "get_product", "args": { "product": "Cooking Oil 1L" }, "widget": null, "connector": true },
+    { "id": "P05", "role": "manager", "prompt": "Give me today's stockroom summary: what needs my attention?", "expect": "show_inventory_dashboard", "args": {}, "widget": "ui://inventory/dashboard.html", "connector": true },
+    { "id": "P06", "role": "staff", "prompt": "We just sold 6 cartons of biscuits.", "expect": "record_stock_movement", "args": { "kind": "sale", "quantity": 6 }, "widget": null, "connector": false },
+    { "id": "P07", "role": "staff", "prompt": "3 bottles of dish soap were broken in the store room, take them off.", "expect": "record_stock_movement", "args": { "kind": "adjustment", "quantity": -3 }, "widget": null, "connector": false },
+    { "id": "P08", "role": "staff", "prompt": "I counted the sugar: there are 180 packs on the shelf.", "expect": "record_stock_movement", "args": { "kind": "count", "quantity": 180 }, "widget": null, "connector": false },
+    { "id": "P09", "role": "manager", "prompt": "Who are our suppliers and what are their payment terms?", "expect": "list_suppliers", "args": {}, "widget": null, "connector": true },
+    { "id": "P10", "role": "manager", "prompt": "Let's reorder everything that's low.", "expect": "open_reorder_form", "args": {}, "widget": "ui://inventory/reorder-form.html", "connector": true },
+    { "id": "P11", "role": "manager", "prompt": "Restock what we need from Karachi FMCG Wholesale.", "expect": "open_reorder_form", "args": { "supplier": "Karachi FMCG Wholesale" }, "widget": "ui://inventory/reorder-form.html", "connector": true },
+    { "id": "P12", "role": "staff", "prompt": "Add 50 bags of basmati rice to my purchase order, I'll finish it later.", "expect": "add_to_po_draft", "args": {}, "widget": null, "connector": false },
+    { "id": "P13", "role": "staff", "prompt": "What's on my draft purchase order?", "expect": "view_po_draft", "args": {}, "widget": null, "connector": true },
+    { "id": "P14", "role": "staff", "prompt": "My draft order to Sindh Rice Traders is ready, send it for approval.", "expect": "submit_po_draft", "args": {}, "widget": "ui://inventory/po-card.html", "connector": false },
+    { "id": "P15", "role": "manager", "prompt": "Which purchase orders are still open?", "expect": "list_purchase_orders", "args": {}, "widget": null, "connector": true },
+    { "id": "P16", "role": "manager", "prompt": "Where is PO-0002? Has it arrived?", "expect": "get_purchase_order", "args": { "po_number": "PO-0002" }, "widget": "ui://inventory/po-card.html", "connector": true },
+    { "id": "P17", "role": "manager", "prompt": "Approve PO-0003.", "expect": "decide_purchase_order", "args": { "po_number": "PO-0003", "decision": "approve" }, "widget": null, "connector": false },
+    { "id": "P18", "role": "manager", "prompt": "Reject PO-0004, we have enough tea for now.", "expect": "decide_purchase_order", "args": { "po_number": "PO-0004", "decision": "reject" }, "widget": null, "connector": false },
+    { "id": "P19", "role": "staff", "prompt": "The delivery for PO-0002 just came in, all of it.", "expect": "receive_delivery", "args": { "po_number": "PO-0002" }, "widget": "ui://inventory/po-card.html", "connector": false },
+    { "id": "P20", "role": "manager", "prompt": "Cancel PO-0005, the supplier can't deliver before Eid.", "expect": "cancel_purchase_order", "args": { "po_number": "PO-0005" }, "widget": null, "connector": false },
+    { "id": "P21", "role": "manager", "prompt": "Reorder milk powder when it gets down to 30 tins, not 20.", "expect": "set_reorder_rule", "args": { "reorder_point": 30 }, "widget": null, "connector": false },
+    { "id": "P22", "role": "manager", "prompt": "Add a new supplier, Quetta Dry Fruits, who deliver in 9 days.", "expect": "add_supplier", "args": { "name": "Quetta Dry Fruits", "lead_time_days": 9 }, "widget": null, "connector": false },
+    { "id": "P23", "role": "manager", "prompt": "Invite ayesha@example.com to our company.", "expect": "invite_member", "args": { "email": "ayesha@example.com" }, "widget": null, "connector": false },
+    { "id": "P24", "role": "manager", "prompt": "Remind me about deliveries after 3 days instead of 2.", "expect": "update_company_settings", "args": { "deliveryReminderDays": 3 }, "widget": null, "connector": false },
+    { "id": "P25", "role": "manager", "prompt": "How much of our monthly allowance have we used, and what would Pro cost?", "expect": "get_my_plan", "args": {}, "widget": "ui://inventory/my-plan.html", "connector": true }
+  ]
+}

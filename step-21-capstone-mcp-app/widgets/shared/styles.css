@@ -1,0 +1,164 @@
+/* Stockroom Inventory's widget theme: a calm "stockroom ledger". Every
+   colour, font and radius starts from the host's style variable (the MCP Apps
+   standard names), so the widget sits naturally in Claude and ChatGPT, light
+   or dark; our own palette is only the fallback and the status colours.
+   Rules from the directory checklist: transparent page, no nested scrolling,
+   44px touch targets, WCAG AA contrast in both themes. */
+:root {
+  color-scheme: light dark;
+  --bg: var(--color-background-primary, #ffffff);
+  --surface: var(--color-background-secondary, #f6f4ef);
+  --surface-2: var(--color-background-tertiary, #ece8df);
+  --text: var(--color-text-primary, #1f1d1a);
+  --text-2: var(--color-text-secondary, #5c564d);
+  --border: var(--color-border-primary, #e2ddd2);
+  --accent: var(--color-text-info, #0f6e6a);
+  --accent-bg: var(--color-background-info, #e3f2f0);
+  --ok: var(--color-text-success, #1d6b3a);
+  --ok-bg: var(--color-background-success, #e6f4ea);
+  --warn: var(--color-text-warning, #8a4b00);
+  --warn-bg: var(--color-background-warning, #fdf0dc);
+  --danger: var(--color-text-danger, #a61b1b);
+  --danger-bg: var(--color-background-danger, #fdeaea);
+  --radius: var(--border-radius-md, 10px);
+  --radius-sm: var(--border-radius-sm, 6px);
+  --mono: var(--font-mono, ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace);
+}
+[data-theme="dark"] {
+  --bg: var(--color-background-primary, #1b1a18);
+  --surface: var(--color-background-secondary, #24221f);
+  --surface-2: var(--color-background-tertiary, #2e2b27);
+  --text: var(--color-text-primary, #f3f0ea);
+  --text-2: var(--color-text-secondary, #b3ab9f);
+  --border: var(--color-border-primary, #3a3631);
+  --accent: var(--color-text-info, #5cc8c0);
+  --accent-bg: var(--color-background-info, #12332f);
+  --ok: var(--color-text-success, #7fd69b);
+  --ok-bg: var(--color-background-success, #163222);
+  --warn: var(--color-text-warning, #f2b45c);
+  --warn-bg: var(--color-background-warning, #3a2a12);
+  --danger: var(--color-text-danger, #f59a9a);
+  --danger-bg: var(--color-background-danger, #3d1717);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; color: var(--text); }
+body {
+  font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: var(--font-text-sm-size, 14px);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.frame { padding: 14px 16px 16px; }
+
+/* Header: an eyebrow (what screen this is), the title, and a one-line summary. */
+header { margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 2px; }
+h1 { font-size: var(--font-heading-sm-size, 17px); font-weight: var(--font-weight-semibold, 650); margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; margin: 0 0 8px; color: var(--text-2); }
+.muted { color: var(--text-2); margin: 2px 0 0; }
+.mono { font-family: var(--mono); font-size: 0.92em; }
+
+.notice { padding: 10px 12px; border-radius: var(--radius); background: var(--surface); color: var(--text-2); margin: 0 0 10px; }
+.notice.error { background: var(--danger-bg); color: var(--danger); }
+.notice.success { background: var(--ok-bg); color: var(--ok); }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+
+/* Status pills: never colour alone, always a word too. */
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.low { background: var(--warn-bg); color: var(--warn); }
+.pill.out, .pill.bad { background: var(--danger-bg); color: var(--danger); }
+.pill.info { background: var(--accent-bg); color: var(--accent); }
+.pill.neutral { background: var(--surface-2); color: var(--text-2); }
+
+/* Tables: one horizontal scroller at most, never a vertical one inside the chat. */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { background: var(--surface); font-size: 12px; font-weight: 600; color: var(--text-2); }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.num { text-align: right; }
+.name-cell { white-space: normal; min-width: 160px; }
+.name-cell small { display: block; color: var(--text-2); font-family: var(--mono); font-size: 11px; }
+
+/* A stock gauge: on hand against twice the reorder point, with the point marked. */
+.gauge { position: relative; width: 90px; height: 6px; border-radius: 999px; background: var(--surface-2); display: inline-block; vertical-align: middle; margin-left: 8px; }
+.gauge > span { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--ok); }
+.gauge.low > span { background: var(--warn); }
+.gauge.out > span { background: var(--danger); }
+.gauge > i { position: absolute; top: -3px; bottom: -3px; width: 2px; left: 50%; background: var(--text-2); opacity: 0.6; }
+
+/* Controls: 44px tall targets. */
+button, select, input { font: inherit; color: var(--text); }
+button { min-height: 44px; border: 1px solid var(--border); background: var(--surface); padding: 0 14px; border-radius: var(--radius); cursor: pointer; font-weight: 550; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--color-text-inverse, #fff); }
+button.link { min-height: 44px; border: 0; background: none; padding: 0 6px; color: var(--accent); text-decoration: underline; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--color-ring-primary, var(--accent)); outline-offset: 2px; }
+select, input { min-height: 44px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0 10px; }
+input[type="number"] { width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.footer { margin-top: 12px; justify-content: space-between; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Segmented control (filters, supplier tabs). */
+.tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--surface); border-radius: calc(var(--radius) + 2px); }
+.tabs button { min-height: 36px; border: 0; background: transparent; padding: 0 12px; border-radius: var(--radius-sm); color: var(--text-2); }
+.tabs button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.tabs .count { font-variant-numeric: tabular-nums; opacity: 0.75; margin-left: 4px; }
+
+/* Cards and KPI tiles. */
+.stack { display: grid; gap: 12px; }
+.grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.card { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; background: var(--bg); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 0; }
+.kpi { background: var(--surface); border-radius: var(--radius); padding: 10px 12px; border-left: 3px solid var(--border); }
+.kpi.ok { border-left-color: var(--ok); }
+.kpi.warn { border-left-color: var(--warn); }
+.kpi.bad { border-left-color: var(--danger); }
+.kpi.info { border-left-color: var(--accent); }
+.kpi dt { color: var(--text-2); font-size: 12px; }
+.kpi dd { margin: 2px 0 0; font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Compact lists inside cards. */
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); }
+.list li:last-child { border-bottom: 0; }
+.list .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 14-day in/out bars. */
+.trend { width: 100%; height: auto; display: block; }
+.trend .in { fill: var(--accent); }
+.trend .out { fill: var(--warn); }
+.trend .axis { fill: var(--text-2); font-size: 10px; }
+.trend .base { stroke: var(--border); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); margin-top: 4px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--accent); }
+.legend span.out::before { background: var(--warn); }
+
+/* The purchase order's progress: raised, approved and sent, received. */
+.steps { list-style: none; padding: 0; margin: 4px 0 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; counter-reset: step; }
+.steps li { position: relative; padding-top: 12px; font-size: 12px; color: var(--text-2); }
+.steps li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 999px; background: var(--surface-2); }
+.steps li.done::before { background: var(--accent); }
+.steps li.now { color: var(--text); font-weight: 600; }
+.steps li.now::before { background: linear-gradient(90deg, var(--accent) 50%, var(--surface-2) 50%); }
+.steps li.stopped::before { background: var(--danger); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 16px; margin: 0 0 12px; }
+.facts dt { font-size: 12px; color: var(--text-2); }
+.facts dd { margin: 0; font-weight: 550; }
+.total-row td { font-weight: 650; background: var(--surface); }
+
+/* The usage meter in the My plan widget. */
+.meter { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 12px 0 4px; }
+.meter > span { display: block; height: 100%; background: var(--ok); }
+.meter.near > span { background: var(--warn); }
+.meter.over > span { background: var(--danger); }
+
+@media (prefers-reduced-motion: no-preference) {
+  button, .tabs button { transition: background-color 120ms ease, border-color 120ms ease; }
+}

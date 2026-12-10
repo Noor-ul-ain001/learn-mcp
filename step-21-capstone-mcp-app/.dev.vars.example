@@ -1,0 +1,26 @@
+# Copy to .dev.vars for local development (.dev.vars is git-ignored).
+# Generate a secret with: node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+BETTER_AUTH_URL=http://localhost:8787
+# The HMAC key that seals confirmations (requestState), at least 32 bytes.
+# In staging and production: npx wrangler secret put CONFIRM_STATE_KEY --env <name>
+CONFIRM_STATE_KEY=replace-with-another-random-32-byte-secret
+# Stripe, TEST MODE ONLY (the server refuses a live key).
+#   STRIPE_SECRET_KEY     sk_test_... from Stripe Dashboard > Developers > API keys (test mode)
+#   STRIPE_WEBHOOK_SECRET whsec_... printed by npm run stripe:setup when it creates the endpoint
+STRIPE_SECRET_KEY=sk_test_replace_me
+STRIPE_WEBHOOK_SECRET=whsec_replace_me
+#
+# No database connection string goes here: every line of .dev.vars becomes a
+# Worker binding, and the Worker reaches Neon only through Hyperdrive.
+#
+# Two more git-ignored files:
+#
+# .env.owner  Neon OWNER connection strings, read only by the scripts on your
+#             computer (npm run db:migrate, db:seed, db:connector):
+#   DATABASE_URL           the dev branch (the default target)
+#   STAGING_DATABASE_URL   the staging branch (--target=staging)
+#   PROD_DATABASE_URL      production, the main branch (--target=prod)
+#
+# .env        written by npm run db:connector: the connector role's dev string,
+#             CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE, for npm run dev.

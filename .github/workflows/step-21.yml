@@ -1,0 +1,108 @@
+# CI/CD for the step 21 capstone, Stockroom Inventory:
+#   every push       architecture check, typecheck, the cross-tenant suite, all tests
+#   push to main     ... then deploy to STAGING and run the smoke test against it
+#                    (cross-tenant check on the deployed database) and the eval gate
+#   production       only after a person approves the "production" environment in
+#                    GitHub, then deploy and smoke-test production
+#
+# Repository settings you add once (free):
+#   Secrets:       CLOUDFLARE_API_TOKEN (a token with "Edit Cloudflare Workers"),
+#                  CLOUDFLARE_ACCOUNT_ID
+#                  ANTHROPIC_API_KEY is optional: without it the eval gate runs
+#                  its free dry run (every expected tool exists) and the manual
+#                  pass is the evidence.
+#   Environments:  "production" with yourself as a required reviewer.
+# Without the Cloudflare secrets, the staging job fails at the deploy step
+# and production never starts: the tests still run on every push.
+name: step-21
+
+on:
+  push:
+    paths: ["step-21-capstone-mcp-app/**", ".github/workflows/step-21.yml"]
+  pull_request:
+    paths: ["step-21-capstone-mcp-app/**", ".github/workflows/step-21.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run typecheck
+      - name: Cross-tenant isolation suite
+        run: npx vitest run test/tenancy test/data-matrix.test.ts test/purchasing.test.ts
+      - name: All tests
+        run: npm test
+
+  staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency: step-21-staging
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Migrate the staging sign-in database
+        run: npm run auth:migrate:staging
+      - name: Deploy to staging
+        run: npm run deploy:staging
+      - name: Smoke test staging (includes the cross-tenant check)
+        run: node scripts/smoke.ts --env=staging
+      - name: Eval gate (blocks the release if the pass rate drops)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            node scripts/evals.ts --env=staging --choice-only --min-pass=0.9
+          else
+            echo "No ANTHROPIC_API_KEY: running the free dry run; the manual pass is the evidence."
+            node scripts/evals.ts --env=staging --dry-run
+          fi
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    # The approval: GitHub waits here until a required reviewer approves.
+    environment: production
+    concurrency: step-21-production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - run: npm ci
+      - name: Migrate the production sign-in database
+        run: npm run auth:migrate:production
+      - name: Deploy to production
+        run: npm run deploy:production
+      - name: Smoke test production
+        run: node scripts/smoke.ts --env=production
