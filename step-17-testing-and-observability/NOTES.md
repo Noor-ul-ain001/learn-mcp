@@ -1,8 +1,8 @@
 # Step 17 notes: testing and observability
 
-**Live MCP URL:** https://learn-mcp-step-17.awaismudasir10.workers.dev/mcp
+**Live MCP URL:** https://learn-mcp-step-17.learn-mcp-steps-16-17.workers.dev/mcp
 
-> **Retired to stay on the free plan (2026-12-10). The URL above now returns 404.** This step was built, deployed and tested at that URL (the live checks below were run against it). Cloudflare's free plan allows 10 D1 databases and 10 Hyperdrive configs per account, and every step from 5 on needs its own, so older steps were taken offline to make room for later ones, oldest first.
+> **Redeployed on 2026-12-10 to a fourth Cloudflare account.** The step was first built, deployed and tested at `https://learn-mcp-step-17.awaismudasir10.workers.dev/mcp`. My first account reached the free plan's limits (10 D1 databases and 10 Hyperdrive configs), so I retired the step there and deployed the same code to another free account, with its own D1 sign-in database, settings KV namespace, Hyperdrive configs and queues on the same Neon branch. The sign-in database is new, so you sign up again; then copy the sample data into your company with `npm run db:seed -- <company-id> --target=prod`.
 >
 > - **Deleted:** the Worker `learn-mcp-step-17`, its D1 sign-in database and its Hyperdrive config(s). Queue consumers were detached first.
 > - **Kept:** the code in this folder, and the business data on Neon branch `step-17` (project `learn-mcp-step14`). The D1 sign-in data was exported before deletion and is kept outside the repository, because it holds users' emails and sessions.
