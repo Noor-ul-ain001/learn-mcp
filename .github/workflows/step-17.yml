@@ -1,0 +1,44 @@
+# CI for step 17: on every push, the architecture check (ARCHITECTURE.md),
+# the typecheck, every test in the Workers runtime (unit, integration over
+# MCP, the cross-tenant isolation suite in test/tenancy and the hardening
+# tests) and the retrieval question set. It needs no Cloudflare login, no
+# secrets and no Claude API credits: the tool-choice evals (npm run evals)
+# need credits, so they run by hand (evals/manual-pass.md).
+name: step-17
+
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17.yml"]
+  pull_request:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    steps:
+      - uses: actions/checkout@v4
+      # First and cheapest: a change that crosses a boundary fails here.
+      - name: Architecture check
+        run: bash scripts/check-architecture.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      # wrangler types reads the secrets' NAMES from .dev.vars; the example's
+      # placeholders are enough (the tests set their own values).
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run typecheck
+      - name: Cross-tenant isolation suite
+        run: npx vitest run test/tenancy test/isolation.test.ts test/data-matrix.test.ts
+      - name: All tests
+        run: npm test
+      - name: Retrieval question set (fails if a number drops)
+        run: npm run eval:retrieval -- --check

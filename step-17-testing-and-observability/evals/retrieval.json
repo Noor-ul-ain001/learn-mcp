@@ -1,0 +1,30 @@
+{
+  "$comment": "The retrieval question set (book lesson 19.16). Each question is asked as one company, with that company's policies loaded (policies/<set>/). expect is a citation 'document:line' that must be in the top three, or 'abstain'. productQuestions test find_products. Run: npm run eval:retrieval (test embedder) or npm run eval:retrieval -- --embedder=bge-m3. Change a question only on purpose, and say why in NOTES.md.",
+  "companies": {
+    "eval_standard": "standard",
+    "eval_strict": "strict"
+  },
+  "questions": [
+    { "company": "eval_standard", "question": "How much off can I give a customer without asking my manager?", "expect": "discounts:1" },
+    { "company": "eval_standard", "question": "Can I give 15 percent off a big order, and who has to approve it?", "expect": "discounts:2" },
+    { "company": "eval_standard", "question": "A shop wants to send back unopened rice they got last week. Can they get their money back?", "expect": "returns:1" },
+    { "company": "eval_standard", "question": "The cooking oil arrived leaking. How long does the customer have to tell us?", "expect": "returns:3" },
+    { "company": "eval_standard", "question": "How many days does a regular customer have to pay an invoice?", "expect": "credit-terms:2" },
+    { "company": "eval_standard", "question": "What time does the warehouse open on Sundays?", "expect": "abstain" },
+
+    { "company": "eval_strict", "question": "How much off can I give a customer without asking anyone?", "expect": "discounts:1" },
+    { "company": "eval_strict", "question": "Can I discount saffron for a loyal customer?", "expect": "discounts:5" },
+    { "company": "eval_strict", "question": "Do customers get cash back when they return something?", "expect": "returns:4" },
+    { "company": "eval_strict", "question": "Is there a cap on how much a customer can owe us?", "expect": "credit-terms:3" },
+    { "company": "eval_strict", "question": "Do we charge extra when someone pays late?", "expect": "credit-terms:5" },
+    { "company": "eval_strict", "question": "Who won the cricket match yesterday?", "expect": "abstain" }
+  ],
+  "productQuestions": [
+    { "question": "something to fry pakoras in", "expect": "Cooking Oil 1L", "kind": "meaning" },
+    { "question": "detergent for washing clothes", "expect": "Washing Powder 1kg", "kind": "meaning" },
+    { "question": "a sweet drink for children", "expect": "Mango Juice 1L", "kind": "meaning" },
+    { "question": "OIL-1L", "expect": "Cooking Oil 1L", "kind": "code" },
+    { "question": "Do we stock SAF-1G?", "expect": "Saffron 1g", "kind": "code" },
+    { "question": "price of DAL-1KG", "expect": "Red Lentils 1kg", "kind": "code" }
+  ]
+}
