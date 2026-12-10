@@ -14,7 +14,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-step-07-auth",
-      "database_id": "52b2b3b3-eeac-4583-a92d-dc1b6071ed09",
+      "database_id": "28857baf-e9f0-4ad2-ae5c-5cde43d85172",
       "migrations_dir": "migrations"
     }
   ],
@@ -37,11 +37,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "720f5d6372904307b5fcd0767d4747cf"
+      "id": "05296ee4720d4cef844647c663eae624"
     },
     {
       "binding": "TENANT_DB_ENTERPRISE",
-      "id": "577700e01de740d1a6fd20b03e02ace3"
+      "id": "5fb84c394f9240f9aabb19513240bea7"
     }
   ],
   // Per-company caches, every key built with tenantKey() so it starts with
@@ -49,7 +49,7 @@
   "kv_namespaces": [
     {
       "binding": "TENANT_CACHE",
-      "id": "6dfe08ae4bfd498697dd7fd8d8cfd007"
+      "id": "936403fb0c28460e90c1044470b3a4b6"
     }
   ],
   // One copy of Zod in the bundle. The MCP SDK imports "zod/v4" while Better
@@ -65,7 +65,7 @@
   // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
   // with `wrangler secret put`, never here.
   "vars": {
-    "BETTER_AUTH_URL": "https://learn-mcp-step-07.awaismudasir10.workers.dev"
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.learn-mcp-step-06.workers.dev"
   },
   "observability": {
     "enabled": true

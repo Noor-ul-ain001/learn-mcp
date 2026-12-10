@@ -13,7 +13,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-step-06-auth",
-      "database_id": "3f4dbb94-9be8-4095-9125-1aada560c66e",
+      "database_id": "e8b8350d-516f-4830-bbc5-eaad1c658c01",
       "migrations_dir": "migrations"
     }
   ],
@@ -29,7 +29,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "2a0f46743d864a4ea3d66f4c8d133c7d"
+      "id": "fd67694b7d5145289fd08f9d4917f3a7"
     }
   ],
   // One copy of Zod in the bundle. The MCP SDK imports "zod/v4" while Better
@@ -45,7 +45,7 @@
   // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
   // with `wrangler secret put`, never here.
   "vars": {
-    "BETTER_AUTH_URL": "https://learn-mcp-step-06.awaismudasir10.workers.dev"
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.learn-mcp-step-06.workers.dev"
   },
   "observability": {
     "enabled": true

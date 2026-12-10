@@ -14,7 +14,7 @@
     {
       "binding": "AUTH_DB",
       "database_name": "learn-mcp-step-08-auth",
-      "database_id": "ade22a93-cb76-4370-9404-6834927ea960",
+      "database_id": "ac87f006-1f2f-44c2-934f-c52eb95ff524",
       "migrations_dir": "migrations"
     }
   ],
@@ -37,11 +37,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "602e9adbc7fd445eaa6ad6dcdf7a20b5"
+      "id": "075d31eb2110481292abefc6275bce5f"
     },
     {
       "binding": "TENANT_DB_ENTERPRISE",
-      "id": "f94d247626cd43a387b138c6fbd9ea91"
+      "id": "19017408c9bc4940bb1ac8bfa9300193"
     }
   ],
   // Per-company caches, every key built with tenantKey() so it starts with
@@ -49,7 +49,7 @@
   "kv_namespaces": [
     {
       "binding": "TENANT_CACHE",
-      "id": "96e7ba7110954841861f843608a9e192"
+      "id": "e774fd13522d41cabcbc65353beaa46b"
     }
   ],
   // Workers AI, for search by meaning: the Worker embeds questions and new
@@ -75,7 +75,7 @@
   // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
   // with `wrangler secret put`, never here.
   "vars": {
-    "BETTER_AUTH_URL": "https://learn-mcp-step-08.awaismudasir10.workers.dev",
+    "BETTER_AUTH_URL": "https://learn-mcp-step-08.learn-mcp-step-06.workers.dev",
     // Which embedder the Worker uses: "bge-m3" (Workers AI) in production.
     // Only the tests set "test".
     "EMBEDDER": "bge-m3"
