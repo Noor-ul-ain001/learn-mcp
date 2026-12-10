@@ -1,0 +1,89 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-10",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-09",
+  // Sign-in data only (users, sessions, companies, OAuth clients and tokens),
+  // used by Better Auth, plus the tenant registry (migrations/0003): which
+  // tier each company is on and which binding reaches a dedicated database. Business data lives in Neon, through Hyperdrive. The database is
+  // learn-mcp-step-10-auth; migrations_dir is where Better Auth's generated
+  // SQL migrations go (copied from step 4). The id is not a secret.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-10-auth",
+      "database_id": "4552b627-f380-46a7-a37b-6217c8efb044",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Business data: Neon, reached only through Hyperdrive, which pools the
+  // connections. Every config logs in as stockroom_app, the connector role,
+  // with query caching OFF: the cache keys on the query text, not on the
+  // company set in the transaction, so it could hand one company another
+  // company's rows. The ids are not secrets; the connection strings inside
+  // the configs are, and never appear here.
+  //
+  // The tenant router (src/db.ts) picks one per request:
+  //   HYPERDRIVE              the shared database (step-10 branch): every
+  //                           shared-tier company, kept apart by RLS
+  //   TENANT_DB_<NAME>        one per dedicated (enterprise) company, its own
+  //                           Neon database; named in that company's row of
+  //                           the tenant table (npm run tenant:tier)
+  //
+  // Locally, `wrangler dev` reads CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_<BINDING>
+  // from the git-ignored .env instead (written by npm run db:connector).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "f5b0078625a14699a9a655343dac240f"
+    },
+    {
+      "binding": "TENANT_DB_ENTERPRISE",
+      "id": "6e8a0558dd524f33a22c904eff2eeccf"
+    }
+  ],
+  // Per-company caches, every key built with tenantKey() so it starts with
+  // org:<orgId>: (company settings live at org:<orgId>:settings).
+  "kv_namespaces": [
+    {
+      "binding": "TENANT_CACHE",
+      "id": "2d5336aa863942f78ea040a5d52e68d3"
+    }
+  ],
+  // Workers AI, for search by meaning: the Worker embeds questions and new
+  // policy documents with @cf/baai/bge-m3 (1,024 dimensions) through this
+  // binding (src/retrieval/embed.ts). No API token in the Worker: the binding
+  // is the credential. Under `wrangler dev` it calls Cloudflare for real (an
+  // AI binding is always remote); the tests use a deterministic test
+  // embedder instead (EMBEDDER=test in vitest.config.ts), so they need no
+  // network and no Cloudflare login.
+  "ai": {
+    "binding": "AI"
+  },
+  // One copy of Zod in the bundle. The MCP SDK imports "zod/v4" while Better
+  // Auth imports "zod"; bundled as two module instances, Zod's classes stop
+  // recognising each other and the Worker fails at startup with
+  // "ZodLazy is not a constructor". Zod 4's "zod" and "zod/v4" are the same
+  // API, so pointing one at the other is safe.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // The public URL of this Worker. Better Auth builds the OAuth issuer and
+  // the MCP resource (<url>/mcp) from it. Locally, .dev.vars overrides it with
+  // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
+  // with `wrangler secret put`, never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-10.learn-mcp-step-06.workers.dev",
+    // Which embedder the Worker uses: "bge-m3" (Workers AI) in production.
+    // Only the tests set "test".
+    "EMBEDDER": "bge-m3"
+  },
+  // Skill files (skills/**) are Markdown, bundled as text modules so the
+  // Worker can serve them without a file system (src/skills/shared.ts).
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": true
+  }
+}
