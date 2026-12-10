@@ -232,7 +232,11 @@ describe("confirmations for destructive tools", () => {
       // The SDK refuses these before the tool runs: -32602 Invalid or expired requestState.
       const replay = await callToolWithElicitation<Reply>("remove_member", { email: ida.email }, { inputResponses: answer, requestState: state }, asUser(rival));
       expect(replay.error?.code).toBe(-32602);
-      const changed = await callToolWithElicitation<Reply>("remove_member", { email: ida.email }, { inputResponses: answer, requestState: state.replace(/.$/, (c) => (c === "A" ? "B" : "A")) }, asUser(boss));
+      // Change a character in the middle: the last base64url character can hold only unused
+      // bits, so changing it may leave the decoded state the same and make this test flaky.
+      const mid = state.length >> 1;
+      const tampered = state.slice(0, mid) + (state[mid] === "A" ? "B" : "A") + state.slice(mid + 1);
+      const changed = await callToolWithElicitation<Reply>("remove_member", { email: ida.email }, { inputResponses: answer, requestState: tampered }, asUser(boss));
       expect(changed.error?.code).toBe(-32602);
       // The same state for another person in the boss's own company.
       const swapped = await callToolWithElicitation<Reply>("remove_member", { email: kim.email }, { inputResponses: answer, requestState: state }, asUser(boss));
