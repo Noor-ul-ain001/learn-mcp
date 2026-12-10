@@ -1,0 +1,60 @@
+import { env } from "cloudflare:workers";
+import { Client } from "pg";
+import { CONNECTOR_ROLE } from "../src/db";
+
+// Direct connections to the test Postgres (PGlite) for checks that go around
+// the Worker. PGlite logs everyone in as its superuser, which bypasses
+// row-level security, so "as the owner" here also means "with every policy
+// skipped": the query check (query-check.test.ts) relies on that.
+
+/** Runs `work` on its own connection as the superuser, then closes it. */
+export async function asSuperuser<T>(work: (client: Client) => Promise<T>): Promise<T> {
+  const client = new Client({ connectionString: env.TEST_OWNER_DATABASE_URL });
+  client.on("error", () => {});
+  await client.connect();
+  try {
+    return await work(client);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
+/**
+ * Runs `work` as the connector role, exactly as forTenant() does (the role,
+ * then the company, local to one transaction), and always rolls back, so a
+ * check can try writes without leaving anything behind. orgId null means "no
+ * company set", like a query outside forTenant().
+ */
+export async function asConnector<T>(orgId: string | null, work: (client: Client) => Promise<T>): Promise<T> {
+  return asSuperuser(async (client) => {
+    await client.query("BEGIN");
+    try {
+      await client.query(`SET LOCAL ROLE ${CONNECTOR_ROLE}`);
+      if (orgId !== null) await client.query("select set_config('app.tenant_id', $1, true)", [orgId]);
+      return await work(client);
+    } finally {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+  });
+}
+
+/**
+ * Runs one statement inside a savepoint, so a refused statement doesn't abort
+ * the rest of the transaction. Returns the affected row count, or the
+ * Postgres error code if it was refused.
+ */
+export async function attempt(client: Client, sql: string, params: unknown[] = []): Promise<{ rows: number } | { refused: string }> {
+  await client.query("SAVEPOINT attempt");
+  try {
+    const result = await client.query(sql, params);
+    await client.query("RELEASE SAVEPOINT attempt");
+    return { rows: result.rowCount ?? 0 };
+  } catch (error) {
+    await client.query("ROLLBACK TO SAVEPOINT attempt");
+    return { refused: (error as { code?: string }).code ?? "error" };
+  }
+}
+
+/** The five business tables, every one with org_id and row-level security. */
+export const BUSINESS_TABLES = ["categories", "products", "customers", "orders", "order_items"] as const;
+export type BusinessTable = (typeof BUSINESS_TABLES)[number];

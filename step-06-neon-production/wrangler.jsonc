@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. No nodejs_compat flag:
+  // Node.js compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-08",
+  // Sign-in data only (users, sessions, companies, OAuth clients and tokens),
+  // used by Better Auth. Business data lives in Neon, through Hyperdrive. The database is
+  // learn-mcp-step-06-auth; migrations_dir is where Better Auth's generated
+  // SQL migrations go (copied from step 4). The id is not a secret.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "3f4dbb94-9be8-4095-9125-1aada560c66e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Business data: Neon, reached only through Hyperdrive, which pools the
+  // connections. The config (created with `npm run db:connector -- --target=prod`)
+  // logs in as stockroom_app, the connector role, to this step's step-06
+  // branch, with query caching OFF: the cache keys on the query text, not on
+  // the company set in the transaction, so it could hand one company another
+  // company's rows. The id is not a secret; the connection string inside the
+  // config is, and never appears here. Locally, `wrangler dev` uses
+  // CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE from the
+  // git-ignored .env instead (the dev branch).
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "2a0f46743d864a4ea3d66f4c8d133c7d"
+    }
+  ],
+  // One copy of Zod in the bundle. The MCP SDK imports "zod/v4" while Better
+  // Auth imports "zod"; bundled as two module instances, Zod's classes stop
+  // recognising each other and the Worker fails at startup with
+  // "ZodLazy is not a constructor". Zod 4's "zod" and "zod/v4" are the same
+  // API, so pointing one at the other is safe.
+  "alias": {
+    "zod/v4": "zod"
+  },
+  // The public URL of this Worker. Better Auth builds the OAuth issuer and
+  // the MCP resource (<url>/mcp) from it. Locally, .dev.vars overrides it with
+  // http://localhost:8787. Not a secret; BETTER_AUTH_SECRET is, and is set
+  // with `wrangler secret put`, never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.awaismudasir10.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
