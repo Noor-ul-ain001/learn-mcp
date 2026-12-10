@@ -1,0 +1,29 @@
+# Copy to .dev.vars for local development (.dev.vars is git-ignored).
+# Generate a secret with: node -e "console.log(crypto.randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Step 16: the HMAC key that seals confirmations (requestState), at least 32 bytes.
+# Generate it the same way, and in production: npx wrangler secret put CONFIRM_STATE_KEY
+CONFIRM_STATE_KEY=replace-with-another-random-32-byte-secret
+#
+# No database connection string goes here: every line of .dev.vars becomes a
+# Worker binding, and the Worker reaches Neon only through Hyperdrive.
+#
+# Two more git-ignored files, both written by you or the scripts:
+#
+# .env.owner  Neon OWNER connection strings, read only by the scripts on your
+#             computer (npm run db:migrate, db:seed, db:connector). One per
+#             tenant database, for dev and for production (--target=prod):
+#   DATABASE_URL=postgresql://neondb_owner:PASSWORD@HOST.neon.tech/neondb?sslmode=require
+#       the shared database, step-18-dev branch (the default target)
+#   PROD_DATABASE_URL=postgresql://neondb_owner:PASSWORD@HOST.neon.tech/neondb?sslmode=require
+#       the shared database, step-18 branch, behind the HYPERDRIVE binding
+#   TENANT_ENTERPRISE_DATABASE_URL=postgresql://...
+#       the enterprise company's own dev database (--tenant=enterprise)
+#   PROD_TENANT_ENTERPRISE_DATABASE_URL=postgresql://...
+#       the enterprise company's own database, behind TENANT_DB_ENTERPRISE
+#
+# .env        written by npm run db:connector: the connector role's dev
+#             strings, CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE
+#             and CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_TENANT_DB_ENTERPRISE,
+#             which npm run dev uses for the two Hyperdrive bindings.
