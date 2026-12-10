@@ -1,0 +1,50 @@
+{
+  "name": "learn-mcp-step-12",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:widgets && wrangler dev",
+    "build:widgets": "node widgets/build.ts",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "typecheck": "npm run build:widgets && wrangler types && tsc && tsc -p test && tsc -p scripts && tsc -p widgets",
+    "test": "npm run build:widgets && vitest run",
+    "db:migrate": "node scripts/migrate.ts",
+    "db:seed": "node scripts/seed-my-company.ts",
+    "db:connector": "node scripts/connector.ts",
+    "db:migrate:all": "node scripts/migrate.ts --all",
+    "tenant:tier": "node scripts/tenant-tier.ts",
+    "embed": "node scripts/embed.ts",
+    "eval:retrieval": "node scripts/eval-retrieval.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/core": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.30",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.35.0",
+    "better-auth": "1.7.30",
+    "better-call": "1.4.6",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.4",
+    "@electric-sql/pglite": "0.6.2",
+    "@electric-sql/pglite-pgvector": "0.1.2",
+    "@electric-sql/pglite-socket": "0.3.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "auth": "1.7.30",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
+  }
+}
