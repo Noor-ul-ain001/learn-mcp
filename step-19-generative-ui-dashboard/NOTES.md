@@ -18,7 +18,8 @@
 - Deployed to production (`learn-mcp-step-19`, version `5291bd42`).
 - `node scripts/smoke.ts --env=production`: **9 of 9 checks passed**, including "company B does NOT see company A's value (tenant isolation)" and "show_sales_dashboard returns the blocks asked for, and ui://stockroom/dashboard.html is served".
 - `node scripts/evals.ts --dry-run --env=production`: 31 tools, every expected tool exists. I made no Claude API call: the evals use the free path ([The Quratulain Zero-Cost AI Workflow](../docs/quratulain-zero-cost-ai-workflow.md)), and the 20 dashboard prompts are a manual pass in each client.
-- **Still to do by hand:** the manual pass in Claude and ChatGPT (`evals/dashboard-manual-pass.md`), the `claude.png` and `chatgpt.png` screenshots (two different intents giving two different widgets), and the reflection below.
+- **Dashboard eval, Claude pass (11 Dec 2026):** 18 of 20 in claude.ai on production, which meets the 90 percent target. D02 got a chart instead of the dashboard, and D15 picked `start_sales_report` instead of the task tool. Details in `evals/dashboard-manual-pass.md`; the tools came from the Worker's own logs (`evals/claude-pass-tool-calls.txt`).
+- **Still to do by hand:** the manual pass in ChatGPT (`evals/dashboard-manual-pass.md`) and the `chatgpt.png` screenshot.
 
 ## Setup
 
